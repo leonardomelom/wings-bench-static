@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Benchmarking 360° — Wings Company</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap');
+:root{--orange:#C8501E;--orange-light:#E05A28;--orange-pale:#FAF0EB;--orange-border:#F0C4AE;--black:#111111;--dark:#1A1A1A;--g100:#F5F4F2;--g200:#EDECEA;--g300:#D8D6D2;--g500:#888580;--g700:#444240;--white:#FFFFFF;--green:#2D7A1F;--green-pale:#EBF5E6;--blue:#1A5FA8;--blue-pale:#E6EFF8;--red-pale:#FEF0EC}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--g100);color:var(--black);font-size:16px;line-height:1.6}
+.header{background:var(--black);padding:0 32px;display:flex;align-items:center;justify-content:space-between;height:68px;border-bottom:3px solid var(--orange);position:sticky;top:0;z-index:100}
+.hl{display:flex;align-items:center;gap:20px}
+.logo-acod{height:38px;object-fit:contain}
+.logo-wings{height:30px;filter:brightness(0) invert(1);object-fit:contain}
+.hdiv{width:1px;height:28px;background:#333}
+.htitle{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:#fff;letter-spacing:.07em;text-transform:uppercase}
+.hsub{font-size:12px;color:#777;margin-top:1px}
+.hright{display:flex;align-items:center;gap:14px}
+.htag{background:var(--orange);color:#fff;font-size:11px;font-weight:600;padding:5px 14px;border-radius:99px;letter-spacing:.05em;text-transform:uppercase}
+.nav{background:var(--black);border-bottom:1px solid #222;padding:0 32px;display:flex;overflow-x:auto}
+.nav::-webkit-scrollbar{display:none}
+.nb{font-family:'Inter',sans-serif;font-size:13px;color:#666;padding:14px 18px;cursor:pointer;border:none;background:transparent;border-bottom:2px solid transparent;white-space:nowrap;transition:all .15s;margin-bottom:-1px}
+.nb:hover{color:#aaa}
+.nb.active{color:var(--orange);border-bottom-color:var(--orange);font-weight:500}
+.panel{display:none;padding:30px 32px;animation:fu .2s ease}
+.panel.active{display:block}
+@keyframes fu{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.eye{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--orange);margin-bottom:5px}
+.stitle{font-family:'Syne',sans-serif;font-size:24px;font-weight:700;color:var(--black);margin-bottom:26px;line-height:1.2}
+.btitle{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--g700);margin-bottom:16px}
+.krow{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin-bottom:26px}
+.kpi{background:var(--black);border-radius:10px;padding:18px 20px;position:relative;overflow:hidden}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--orange)}
+.kpi-l{font-size:12px;color:#999;margin-bottom:6px}
+.kpi-v{font-family:'Syne',sans-serif;font-size:30px;font-weight:700;color:var(--orange);line-height:1}
+.kpi-s{font-size:12px;color:#999;margin-top:5px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:22px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:22px}
+.ga{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:22px}
+@media(max-width:800px){.g2,.g3{grid-template-columns:1fr}}
+.card{background:var(--white);border:1px solid var(--g200);border-radius:12px;padding:22px}
+.cardd{background:var(--dark);border:1px solid #2a2a2a;border-radius:12px;padding:22px;color:#fff}
+.carda{background:var(--white);border:2px solid var(--orange);border-radius:12px;padding:22px}
+.blist{display:flex;flex-direction:column;gap:11px}
+.bi{}
+.bm{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px}
+.bm .v{font-weight:600;color:var(--black)}
+.bt{background:var(--g200);border-radius:99px;height:8px;overflow:hidden}
+.bf{height:100%;border-radius:99px}
+.fo{background:var(--orange)}
+.fd{background:var(--black)}
+.fg{background:var(--g300)}
+.bnote{margin-top:12px;padding:10px 14px;background:var(--orange-pale);border-radius:8px;font-size:13px;color:var(--orange)}
+.tw{overflow-x:auto}
+table.dt{width:100%;border-collapse:collapse;font-size:13px}
+table.dt thead th{background:var(--black);color:#fff;font-family:'Syne',sans-serif;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:11px 14px;text-align:left}
+table.dt thead th:first-child{border-radius:8px 0 0 0}
+table.dt thead th:last-child{border-radius:0 8px 0 0}
+table.dt tbody td{padding:11px 14px;border-bottom:1px solid var(--g200);vertical-align:middle}
+table.dt tbody tr:hover td{background:var(--g100)}
+table.dt tbody tr.you td{background:#FFF8F4;border-left:3px solid var(--orange)}
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:3px 9px;border-radius:99px}
+.bo{background:var(--orange-pale);color:var(--orange)}
+.bd{background:var(--black);color:#fff}
+.bg{background:var(--green-pale);color:var(--green)}
+.bgr{background:var(--g200);color:var(--g700)}
+.bb{background:var(--blue-pale);color:var(--blue)}
+.dots{display:flex;gap:3px}
+.dot{width:10px;height:10px;border-radius:50%}
+.don{background:var(--orange)}
+.doff{background:var(--g200);border:1px solid var(--g300)}
+.vol{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px}
+.vh{background:var(--green-pale);color:var(--green)}
+.vm{background:#FEF3E6;color:#9A5B0A}
+.vl{background:var(--g200);color:var(--g700)}
+.ch{background:#FDEDEA;color:#A32010}
+.cm{background:#FEF3E6;color:#9A5B0A}
+.cl{background:var(--green-pale);color:var(--green)}
+.opp{background:var(--black);color:#fff;font-size:11px;font-weight:600;padding:3px 9px;border-radius:99px;display:inline-block}
+.ins{border-radius:10px;padding:16px 18px;margin-bottom:12px;border-left:3px solid}
+.insr{background:var(--red-pale);border-left-color:var(--orange)}
+.insg{background:var(--green-pale);border-left-color:var(--green)}
+.insb{background:var(--blue-pale);border-left-color:var(--blue)}
+.inspy{background:#FFF8EE;border-left-color:#E89B20}
+.inst{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:5px}
+.insr .inst{color:#8A2A10}
+.insg .inst{color:var(--green)}
+.insb .inst{color:var(--blue)}
+.inspy .inst{color:#8A5200}
+.insd{font-size:13px;color:#555;line-height:1.6}
+.persona{background:var(--white);border:1px solid var(--g200);border-radius:12px;padding:20px;position:relative;overflow:hidden}
+.pera{border:2px solid var(--orange)}
+.pnum{font-family:'Syne',sans-serif;font-size:52px;font-weight:800;color:var(--orange);opacity:.08;position:absolute;top:6px;right:12px;line-height:1}
+.peye{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--orange);margin-bottom:4px}
+.pname{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;margin-bottom:8px}
+.pdesc{font-size:13px;color:#555;line-height:1.6;margin-bottom:12px}
+.ptags{display:flex;flex-wrap:wrap;gap:5px}
+.ptag{font-size:11px;background:var(--g100);border:1px solid var(--g200);color:var(--g700);padding:3px 9px;border-radius:99px}
+.ptaga{background:var(--orange-pale);border-color:var(--orange-border);color:var(--orange)}
+.chcard{background:var(--white);border:1px solid var(--g200);border-radius:12px;padding:20px;margin-bottom:14px}
+.chhead{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.chico{width:40px;height:40px;border-radius:10px;background:var(--black);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.chname{font-family:'Syne',sans-serif;font-size:15px;font-weight:700}
+.chsub{font-size:12px;color:var(--g500)}
+.chbody{font-size:13px;color:#555;line-height:1.6;margin-bottom:12px}
+.chtac{border-top:1px solid var(--g200);padding-top:11px;margin-top:5px}
+.chtact{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--g700);margin-bottom:7px}
+.chtaci{font-size:12px;color:#666;padding-left:14px;position:relative;margin-bottom:4px;line-height:1.5}
+.chtaci::before{content:'→';position:absolute;left:0;color:var(--orange);font-size:11px;top:2px}
+.chpills{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
+.cpp{font-size:11px;font-weight:600;padding:3px 10px;border-radius:99px}
+.cpt{background:var(--blue-pale);color:var(--blue)}
+.cpe{background:var(--orange-pale);color:var(--orange)}
+.cpi{background:var(--green-pale);color:var(--green)}
+.matrix{display:grid;grid-template-columns:1fr 1fr;gap:3px;border-radius:12px;overflow:hidden;background:var(--g200)}
+.quad{background:var(--white);padding:18px}
+.qlabel{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:11px}
+.qitem{font-size:13px;color:#555;margin-bottom:6px;display:flex;align-items:center;gap:7px}
+.qdot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.rmi{display:flex;gap:18px;margin-bottom:24px}
+.rmline{display:flex;flex-direction:column;align-items:center;flex-shrink:0}
+.rmdot{width:15px;height:15px;border-radius:50%;flex-shrink:0}
+.rmtrack{width:2px;flex:1;background:var(--g200);margin-top:5px}
+.rmbody{flex:1;padding-bottom:6px}
+.rmphase{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;margin-bottom:3px}
+.rmtitle{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:8px}
+.rmact{font-size:13px;color:#555;padding-left:15px;position:relative;margin-bottom:5px;line-height:1.5}
+.rmact::before{content:'→';position:absolute;left:0;color:var(--orange);font-size:11px;top:2px}
+.cocard{background:var(--white);border:1px solid var(--g200);border-radius:12px;padding:20px}
+.cocarda{border:2px solid var(--orange)}
+.cohead{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:9px}
+.coname{font-family:'Syne',sans-serif;font-size:15px;font-weight:700}
+.codesc{font-size:13px;color:#555;line-height:1.6;margin-bottom:13px}
+.corows{border-top:1px solid var(--g200);padding-top:11px;display:flex;flex-direction:column;gap:5px}
+.cor{display:flex;justify-content:space-between;font-size:12px;color:var(--g500)}
+.cor span:last-child{font-weight:500;color:var(--black)}
+.corw span:last-child{color:var(--orange)}
+.corg span:last-child{color:var(--green)}
+.tip{padding:14px 18px;border-radius:8px;font-size:13px;line-height:1.6;margin-bottom:18px}
+.tipo{background:var(--orange-pale);border-left:3px solid var(--orange);color:#7A3010}
+/* INTERSECTION STYLES */
+.inter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:24px}
+.inter-card{background:var(--white);border:1px solid var(--g200);border-radius:12px;padding:20px;position:relative;overflow:hidden}
+.inter-card::after{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--orange),#E89B20)}
+.inter-num{font-family:'Syne',sans-serif;font-size:42px;font-weight:800;color:var(--orange);opacity:.07;position:absolute;bottom:6px;right:14px;line-height:1}
+.inter-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:8px}
+.inter-desc{font-size:13px;color:#555;line-height:1.6;margin-bottom:14px}
+.inter-who{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.inter-tag{font-size:11px;font-weight:600;padding:3px 9px;border-radius:99px}
+.itg-go{background:#E3F5EC;color:#1A7A40}
+.itg-bi{background:#E3EDF8;color:var(--blue)}
+.itg-ch{background:#F5E8F5;color:#7A1A9A}
+.inter-action{border-top:1px solid var(--g200);padding-top:11px}
+.inter-action-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--orange);margin-bottom:6px}
+.inter-action-text{font-size:13px;color:var(--black);line-height:1.5;font-weight:500}
+.venn-wrap{background:var(--black);border-radius:12px;padding:24px;margin-bottom:24px}
+.venn-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--orange);margin-bottom:16px;text-align:center;letter-spacing:.05em;text-transform:uppercase}
+.venn-common{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.venn-pill{background:var(--orange);color:#fff;font-size:12px;font-weight:600;padding:6px 14px;border-radius:99px}
+.footer{background:var(--black);padding:16px 32px;display:flex;justify-content:space-between;align-items:center}
+.ftxt{font-size:12px;color:#444}
+.fbrand{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--orange)}
+.mb{margin-bottom:22px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="hl">
+    <img class="logo-acod" src="data:image/png;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCAC0AfQDASIAAhEBAxEB/8QAHQABAAMBAAMBAQAAAAAAAAAAAAcICQYDBAUCAf/EAFgQAAEDBAECAwQFBwQJEgcBAAECAwQABQYRBxIhCBMxIkFRYRQWMnGBCRUjV5GV1FKCobEkMzRCQ2JykqIXJSY1N1Njc3R1g5SjsrPCw9M4ZHaktMHRd//EABQBAQAAAAAAAAAAAAAAAAAAAAD/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCmVKUoFKUoFKUoFKUoFKUoFKUoFKUoFKUoFKUoFKUoFKUoFKUoFKUoFKUoFKUoFKUoFKUoFKUoFKUoFKUoFKUoFKUoFKUoFKUoFKUoFKUoFKUoFKUoFKUoFKV3PFHFGa8oLuScOt7Ew20NGV5sptnp8zq6NdRG99CvT018xQcNSp6a8JPNKyAqz2xofFVyb7fsJqBaBSlKBSlKBSlKBSlKBSlKBSlKBSlKBSlKBSlKBSlKBSlKBSlKBSlKBSlKBSlKBSlKBSlKBSlKBSlKBSlKBSlKBSlKBSlKBSlKBSlKBSlKBSlKBSlKBSlKBSlKBVv/AMmi6kX3NmCR1LixFgfIKdB/7wqoFWq/JtvhPJeTRu+12cL+XsvIH/moL3VjU6kodWgjRSogitlax1v7C41+uEZwaW1KcQofAhRFB6NKUoFKUoFKUoFdTx1x5mfIVzVb8QsEu5rQQHnUAJZZ2CR5jitIRvR0CQTrQ2amjwueGmdyAYuWZkl+34r1dbLCSUP3ED4H1Q1v1V6qHZOt9YvrjNgsuM2SNZcftkW226MnpZjx2whCfie3qSe5J7kkkkk0FRMA8EhKW5GeZiUk764dma9PgQ+6P2jy/wAal2zeFLhKBDQxIxmXc3E+r8u5yAtX3htaE/sSKm51aGm1OOLShCQVKUo6AA9SainLPEbw1jchcWXm0OZISnfRbm3JYPy62klG/kVCg8bnhp4Qcb6FYFGA/wAWbJSf2hzdc7knhF4auraUwLfd7EpPqqDcVr6vv8/zB+zVei34yeI1PhtUbJkJKteYqC30gfHs5vX4V3GK+IfhrJHxHg51b4z5TsouCVwwPl1PJSkn5AmgrRyJ4LMptzTsvCMjh31tIUoQ5iPor+t+yhKtlCzr3qLYqtWXYvkWI3hdoyazTbTOR38mU0UFSdkdST6KSSDpSdg67GtfmnEOtpcbWlaFAKSpJ2CD6EV8HO8LxfObGuy5XZYl1hKPUlLyfabVrXUhY0pCtdupJB1sboMh6VYDxKeGu+cZ+ZkGOLk3vFe5cdKQZEH/AI4JACkf8IABvYUE+yVV/oFKUoFKV7FthTLlcI9vt0V+XMkuJaYYZQVuOrUdJSlI7kk9gBQevUj8WcI8k8kBuRjuPOotq1AfnKafIigbIJSpXdwAgghsKI+FWr8OnhQsmPRYuRclRo95vS0BabWvTkSIT30sejywOx3tAJOgrSV1aVCEoQEISEpSNAAdgKCneE+CKGlLT2aZs+6oo/SRbRHCAlXyed6uof8ARipQsfhN4Ut0YNSrBPuzg/w0y5PJWfwaUhP9FTVd7nbbPAduF2uES3w2htyRKeS02gfNSiAKjO/eI3hWyyjGl57AecHvhMvS0H+eyhSf6aD+RfDhwlGR0t4DBUP+EkPuH9qlmvDK8M/B8lXU5gcdJ7/2udJbH7EuCudneL3huOSGZl6ma97NuUN9/wDHKfvr2YHi04Vkq09fLjCG/V+2PEf6AVQeK/eEbhi5I6Ydsu1mO/tQritR/wC28wVweSeCDHnl9WOZ3dIKQD7E+G3KJPu9pBb1+w1Mti8RHC15f8mHyBbGlfGYh2In/OeQkf013+PZJjuRMKfx+/Wu7tJ+05BltvpH4oJFBQjK/BzytakLds71jyBHXpDcaWWXiPiQ6EoH3dZqHMy45zzDfMVk+I3m1str6DIeiq8gq+CXQChX4E1rdQ0GM9KkHxG3m3X7nDLJ9ohw4kAXBcdhERCUtrDWm/NHSAD1lBWT8VVH1ApSpK4S4Uzblef/AKxwxFtDTnlyrrKBSw0dbKU+9xeteyneupPUUg7oI1rvuPeG+TM8bRIxrEbhIhrHUmY+BHjqG9EpccKUr0fckk/Kr3cQeGfjbAG2Zcm3pyS9IAKp1ybC0pV27ts90I7jYJ6ljZ9qpsoKOYr4IskktleT5ta7arsUtwIq5Wx8CpZb0fuBqTbT4L+Lo3lrnXfKJ60660qlNNtq/BLXUB/Oqyq1JQkrWoJSkbJJ0AK4a/8AMXFdiS4blyBjiFtq6VtNT0POpPwKGyVf0UHHseFjgxtASvDXHj/KXdZYJ/Y6BX7X4W+ClJIGEFPzF2mf+9X9c8UfBaCR9eOoj+Taph/9KvyjxS8FqOjmyk/fapn/ALVBz968HXEM90riKyK1D+RFnpUn/tULP9NR5lXgfGn3cWz07/wMa5Qf+882r+purAWDnzhy+f3FyFZGv+WuGH/4wRUg2q5W67QW59qnxZ8RwbbfjPJdbWPkpJINBmnn3hp5fxDzHXMZVe4iCB9Jsy/pIVv4NgB3Q95KAKh9xC23FNuIUhaSUqSoaII9QRWy1cHynxBx/wAlRlpyiwR3ZhR0t3FgeVLb0CBpwdyBskJV1J36g0GUdKsLz14WstwBmTfMbccyXHWgpxxTbepcVAPq42PtpA9Vo+CiUoAqvVApSlApSvLDjSZsxmHDjuyZL7iWmWWkFa3FqOkpSkdySSAAPWg8VdJgeB5jndxMDEcdn3d1KglxTLemmid68xw6Q2Do6KiKtN4ffCEh1iPkHK/WOr2mrEy6U6HuL7iTvfqehBGvZ2r7SBcGx2i1WK1s2uy26JboLAIajRWUtNo2dnSUgAbJJ+80FIcH8FGWT2ESMuyq22TqSlQjxGVS3R8UrJKEpI+KSsVMGP8Ag44ltziHLg9kN5IHtNyZqW2yfl5SEKH+dViyQASSAB8aj3KebeJsZ6hds+saXEKKFtRn/pTiFD1CkM9SgfvFBzqPC9wWkaGCpP33SYf/AFq/i/C9wWoa+owHzF0mD/1a9OX4ruEWF9LWTy5I/lNWuQB/pIFfqH4rOD39+blUmL/xtrknf+a2aDnMi8GnFlwLrlrnZDZ3FD9GhqUh1pB+YcQVEfLrH31Dee+C/OrS0uRiV9tmSNpTvyHU/Q5Cjv0SFFTZ+8rTVv8AEOXOMssUy3YM4skp989LUZUkNPrPwDTnSs/srt6DIDLsWyPEbsq1ZPZJ9omDZDUpko6wCR1JJ7LTsHSkkg+418atf8xxXHcwsrtmyezQ7rAc3tqQ2FdJ0R1JPqhQBOlJIUN9iKpT4hvCZdMcQ/kXG30q82sFS3rUv25UZPr+jI/tyR3Gvtjt9vuQFVqs5+ThJ/1aL2N9jjrp/wDuY9Vjqzf5OL/dsvX/ANOPf/kxqC/tZEcmtpa5IydpI0lF4lpA+ADy613rI7lr/dVy7/nyb/466DmKUpQKUpQKnvwecJjk/KnL5fmljFbO6nz09JAmv9lBgH+SAQpeu+ikdusKEMYnYbllGTW3HbOx50+4yURmEe7qUdbJ9yR6k+4An3Vq9xdhlq4/wO1YlZ0/2PAYCFOkaU+4e63VdzoqUVK1vQ3odgKDo47LUdhthhtDTTaQhCEJASlIGgAB6ACuC5x5YxnibFDeL64X5b5KLfbmlAPS3BrYH8lCdgqWeyQR6qKUq6TPcptOFYddMpvjxagW5gvO9OupXuShOyAVKUUpSCRsqArK/lnPb5yTnE7Kr88ouvq6I7HWSiKwCehlHwSNn3dyVKPdRNB9/mfm3O+U5zgvVyXEs/X1MWmIoojtga11D1cV231L3ok9PSDqo0pSgUpSgkHibmTkDjKUg41e3DA6ipy2S9uxHNkE/oyfZJ0NqQUq7a3qr++HvnXF+Xba41FT+a7/ABUBUu1vOBSun/fGldvMb2dE6BSdBQG0lWYNfSxm+3fGb/Cv1hnvQLlCdDseQ0faQofI9iCNgpIIIJBBBIoNg3mm32VsvNpcbWkpWhQ2FA9iCPeKoH4yeAEYJLXnGHxFDGZToEyKgbFudUdAj4NKJAH8lRCfekVbXw58qQOWePI97R5DF2jkMXWG2Tph4D1SD36FD2knZ96dkpVUgXa3wrta5VsuMZqVDlsrYfZcTtDjagUqSR7wQSKDHGlSR4jOMZXFPJkzH9uu2t4fSrXIc0S7HUSAFEf3ySCg9hvp6tAKFRvQKv8A+Cfg6Ph+Ox8+yaADk1zZ64bbw2YEZY7aH964tJ2o+oSQj2drBq/4ROPWOROabdCuLCXrTbEG5T21gFLiGykIbIIIUFOKQFJ96eutOR2oP4taW0Fa1BKUjZJOgBVQvEH4u27bLlY5xYmPMkNKLT18dSHGUnRB+jo9HNHWnFbQdHSVghVfN8d3NspMx7irFpvlNJQPz9IaJ6llQ2IwV7k6IK9b3sI2NLSab0H2svyvJcvuirpk98n3eWd6clPFfQCSelAPZCdk6SkAD3Cvi0pQKUpQK/Ta1trC21qQtJ2FJOiDX5pQSNifOfLmMEfmrPbypsJCUtTHRLbSke5KXgsJ/ACpgsfjVzdm0S4t7xqzzZaoykRZcVa45bd6SEuLQrrSvR0SkdFVZpQf0kk7Pc1/KVIXh743k8p8n2/GEqcagAGTc32yApqMgjrI3v2lEpQDo6KwSNA0EieE3w8yeTJjeU5S0/Fw+O6QlIJQ5c1pOihBHdLQI0pY7kgpSerqU3oPZ7Zb7PbI9stUKPBhRkBtmOw2ENtpHoEpHYClltkCzWiJabXFbiQYbKWI7LY0ltCQAlI+QAFRJ4nOdbVxFY0RYrbNxymc2VQYKlHobTsjzndEEIBBAAIKyCARpSkh3nJPIeH8dWX865deo9vaVvyWj7T0gjW0ttjalnuN6GhsEkDvVQOU/GfklxcehceWdmyRDsJnz0JflHuNKS33bQfUEHzPvFVpzLKMgzG/v37JrtJudxfPtPPK9BskJSkdkJGzpKQAPcBXxqDoszznMcyk+flOTXW7kLK0IkyVKbbJ9ehG+lA+SQBXO0pQKUpQK96x3i72K4IuFkus61zEfYkQ5C2XE/cpJBFejSgsJxp4tuTsXW1Gv7kbLLcjSSiYA3JCQPRLyBsk+9TiVmrf8L898f8AKIbh2qeq33sp2q1TtIeOgSS2dlLoGlH2SSANqCay8ryR3no0huRHdcZeaWFtuNqKVIUDsEEdwQffQbKetVL8W/hoYvLMvO+ObcGrsgF242iOjSZo9S4ykej3xQOznqB178zweEbxLv3uXCwDkSWF3Fwhm2Xdw6MlXoll4/74fRK/786B9o7VbvsR8QaDGelWh8e3EzWLZSzyFZGA3a76+W57adBLM0gq6gPXTiQpXv8AaSsk+0BVXqD9stuPOoZZbW44tQShCRsqJ7AAe81oZ4SPD5E46tjGW5THbk5hKa2hCgFJtjah3bR8XSDpa/mUJ9nqU5DXgA4qZyDI5PI96jJdgWZ7yLY24kKS5L0FFzuf8GkpI7faWCCCir3egoBIA2arJzt4tscxJ9+yYGxGyW7o7LlqWfoLCu/baTt49vRJCe49vYKajPxkeIl+9zJ3HWCzltWhoqj3a4Mq0ZivRbDZH+CHcKUPt9wPY7rqdQdryPytyByE+tWVZPOmR1KCkwkL8qKgjetNI0jY3rqIKviTXFUpQKUpQKkri7nLkvjpxluxZE/ItzWh+bJ5L8UpBJ6QknbY2e/llJPxqNaUGkHAXiZxDkpxmy3VKcdyRekoiPugsylE6/QuaG1Ht7CgFe0Anr0SJ47EfEGsZx2OxV2vB/4kpF3lQ+PuQ55dnuFLNquryvakK9EsvKPq4fRKz3Uex2ogqD3/ABf+G9vIWpuf4Bb+m+DqeuVtYR/d/vU62kf4b1JSP7Z3I9v7cZ/k4Uk8z3xejoY66Cfvkx//AOVfvsR8QajbE+KLZi/Nl+5Bs3ksM323+VLihOimT5qVqdT21pYG1D+UCe/V7ISTWRHJjqZHJGTvpV1JcvEtYPxBeWa13rG+5PmVcZMlRUovPLcJUdk7JPeg9elKUClKUFtvydOAJn5Hd+RZzHUzbEmBblKGx5607dWDvYKWylPpoh4/CrxVH3h0wv6g8NY5jrrJamoiiROCkgKEh39I4lWvXpKugH4IFd5LkMRIrsqS6hlhlBcccWdJQkDZJPuAFBSv8oryIqRdbVxpbpH6GKkXC6BCgduqBDLZ94KUlSyPQ+Yg+4VUCuk5PyqTm/IV9yyWXOu5zXHkIcVsttb023v/ABUBKR8k1zdApSlApX7YadfeQyw2t11xQShCEkqUT6AAepqY8B8MnMGWht4Y5+YYi9/2ReXPo2iPi1ou9/cejXzoIZpV2sP8ENpb6HcvzebKJR7TFrjJZ6F/Jxzr6h/MTUr434XuFbKhknEzc32v8NPmOulf+UgKDZ/zaCmXhB5IXx3zBA+lyvKsl6UmBcQtfS2jqOm3jshI6FkbUfRCnNetaaVzliwLBrC+JFkwzHbY8BoOxLYy0v8AzkpBrowQfTVBBnjS4ze5C4nXKtEB2Zf7E59Lgtso6nXkHQeaSPUkpAUAASVNpA9aokjiDlZY2ONsvH32d8f1prWCooybxFcPY3f51hvWWriXKA8piSybZLV0LSdEbS0QfvBINBHvgD47vOHYjkd3ySzXC0XS5Tm2ExpsctLDDKNpWAoA6Up1Y+fQKsBnN/j4rhd6yWUjzGbVAemKbCgC55aCrpBPvOtD5mvzg2VWPNsWh5PjcwzLVM6/o75aW319C1Nq9lYChpSVDuPdUa+NeQuP4Z8rLalJU59Eb2PgZbII+4jY/GgzXvNxm3i7zbtcn1SJs2Q5Jkuq9XHFqKlKPzJJNepSlApSlApSlApSlApSlAq+v5OnEUWzjO7Ze+ypMq9TvJZWdEGOwNAp9424p0H49KfhVCq028FqUo8M2IBCgoFEo7A95lvE/wBNBJOc5HAxDDrvk9zJ+iWyI5JcSCApfSkkITvt1KOkj4kisnM8ym75rmFzym+PB24XF8uu630oHolCdkkJSkBIG+wArQnx1yX4/huvjbKdpkSYjTp+CfPQr+tKR+NZtUClKUClKUClKUClKUClKUCtMPB3yY/yRxIwu6yPOvlmc+gz1qVtbwCQW3jsk7UnsSfVaFn0rM+rc/k1JclGVZlASP7GegxnnD8FoWsJ/ocX+ygtPz3iKM54fybG/IL0iRBW5ESk6P0hv9Iz3/y0pB+RI99ZQAEnQGya2XrJvi61w5/N2L2d5CX4T+RxI7iexC2jJSkj8U7oNM+FMPbwLirHcUS2lD0GEgSulXUFSFe28QfeC4pZHy0K4Dxoclvce8SOx7XKLF8vyzBhrQvpcZRrbzyfftKdJBGilTiD7qnCqDflG7w/K5cstl89SosCzJdS17kOuuudZ/FLbX7KCsFKUoFKUoFKUoFKUoFKUoNFPBZzKvkXDl43f5RdyeyNJDjrrnUubH3pL3fuVA6Ss9+5Sona9CwlZJ8RZvcOOuRLRl1u6lqhPDz2QrX0hhXZxs72PaSSAdHR0fUCtYLHc4N7ssG82yQmRBnR25MZ1IIDja0hSVaPcbBB70HrZjdEWPEbzenDpFvgPylH5NtqUf6qx8rUrxWXpVg8PGaTkpCi7bjC0f8A5hSWCfwDpP4VlrQKUpQKkLw4YqnM+b8UsLzbbsZc5MiUhxO0LZZBdcQf8pKCn71Co9q2X5NvHBKzfKMqc1026A3CbSpG9qfX1FQPuIDGvuXQXmqIfGJlX1U8PuRutuoRKubQtccKG+svnpcA+fleaR91S9VNPylGT+ziWGsyPUu3OUzr/omVb/6wKCmVKUoFWO4D8KmUZ0xGv2XPPY3YHQFttlH9mykbHdKFdmkkb0tYJ9CEKSQa7nwN8FQp0JjlHL4KZCS4TY4jwBR7JIMlSfeeoEIB9NFWjtBF0fQUHEcY8UYDxxFS3iuOxYsno6XJzg82U7sDfU6ratHQPSNJ36AV7vIPIuEYBDTKy/JINqC09TbTiyp50b1tDSQVrAPqUpOvfVcfFT4oZOPXSbg/HLjYuUZws3C7KSFiOsH2mmknYKweylKBA7gDftJpTdrjcLvcX7ldZ8qfNkK63pEl1TjrivipSiST99BdXPPGzZIxcj4TiMu4L0pKZdzdDDYUD2IbR1KWk+vdSDUKZX4ruZr44v6Ne4ViYWnpLNtgoA+8Ld61g/coVBdKDpMhz7OciZLF+zLILoyTvypdxddbB+SVKIH7K0D8C84y/DbYWSDuHIlsbPv/ALIWv/z6/Cs2K0y8FNqdtXhvxoPsKZel/SJakqTolK319CvuKAgg/AigmaszvGzHTH8TGVdCAlLn0RwAD13EZ2f27rTGsyfGhOZn+JXLHI7qXW2lxmNg7AUiM0lY/BQUPwoLdeAi8t3Pw7wIKEkKtFwlQ1/MqX5+/wBj4H4V2Pijx2TlPAGX2iGCqR9BEptKUlSllhaX+gAdyVeX0j5mqu/k686btWb3fBJzxS1e2RJhBSjoSGQStIHoCpslRJ1/aQPeKvbQYz0qavFtw/K4wz96ZbohGLXd1T1tcR3Swo91x1fAp79O97RruSFahWgUpSgUpSgUpSgUpSgVox4Bcgau/h+i2tICXbJPkw1jq2VBa/PCte4fpiP5prOerAeBzkxjBeU1WS6vpZs+SpbiOOK9GpKSfIWTr0JUpB9APMCidJoLv8+4c7n3D2SYpG/uuZE6oo2B1PtqS60kk9gCtCQT7gTWUbzbjLq2Xm1tuIUUrQoaKSOxBHuNbK+oqlvjY4AmKuMvk3CbeX2ntu3uAwj20r9VSkJH2gfVYHcHa+4KykKc0pSgUpSgUpSgUpSgUpSgVff8ndhUqyccXbL5qFNryGShMZCgO8djrSFj3jqWtwaPuQk+hFVs8MfB145ZyREqW09DxOE6Pp87WvOI0fIZPvWR6n0QDs9ylKtLLXBh2y2xrbb4zUWHFZQywy0npQ22kBKUpHuAAAA+AoPn5vfWMXw29ZJJAU1a4D0xSd66g2gq6R8zrX41ldwtNag8y4XPlOpbZZyCC484s6CUiQgqJP3bq3f5Qnkti2YjG41tz6VT7upEm4gd/KioVtCT8CtxIPY7AbVsaUN0WSopUFJJBB2CPdQbL1QL8oxaHonMdpu/kLTGn2VtIdI9lbrbrgWkH4hKmv8AOFXP4azFnP8Ai+wZa0pBcnxEqkpQkgIfT7DyQD30HErA+IANcL4vuKXeUOMiLSyheQ2ZapduB7F4a04wD7usAEfFSEbIGzQZn0r9OtuMuradQptxCilaFDRSR6gj3GvzQKUpQKUpQKUpQKUryRWH5UlqLFZcffeWG2mm0lS1qJ0EgDuST2AFB93jjE7lnWc2jErSn+y7lJS0FkbDSPVbhH8lCApR+STWtGN2iDj+PW6xWxotQbdFbix0E7KW20hKQT7zoDvUFeDrgxXGlhcyXI2wcqurIStrsRBY2FBkH3rJAKz6bCUj7JKrCUHOcn4tHzbj2/YpJDfTc4TjCFuJ6ktuEbbc1/irCVD5prI6Qy7HfcYfbU262ooWhQ0UqB0QR8d1spWXHivx9ON+IXMILZUWpE76eglOgfpCUvED5BTik/zaCLqUpQK0Q/J+WA2rgUXVxKOu9XORKQoD2vLR0shJPyU0s/zqzvrV/wAP1lax/hHDLW0z5JRZ47rqPg64gOOf6a1Gg7ms1vHDkCr74ib0yH0PR7Swxb2Ck76QlsLWn7w444K0prIXkS9JyTP8hyFAKUXO6SZiQfclx1SwPwBoPg0pSg2GxS2QrLi9qs9s19BgwmY0bR3+jQgJT39/YCv7lCbovGboiyLQi6qhvCEpf2Q/0Hyyd+7q1UFeC7mS3ZvgcLD7rKbZyayRkx/LWrRlx0DSHU79SEgBfqdjq9FaFhqDGuU0+xJdZktuNPtrKXUOJIUlQOiCD3BB+NeOtGuePC9iHI9xfv8Aapa8byB5RW++yyHGJSvepxrY9s/y0kepKgo1WPJvCLzJapAbt1utV+bI35kG4IQB8iH/ACzv7tj50EA0qZWfC9zm6vp+o6kaOiV3OIAP+17/AIVJ/HfgqyKXKakZ5kkK2w/ZUqLbNvSFD3oK1JCGz/jAOD5UEEcFcY3rlXO4uP2xtbUNCkuXKb0+xFY37Svms9wlPvV8ACRqhZbbCs9nhWi2sJjwoMduNGZSSQ22hISlI330AAK+LxvgmL8e421YMUtbUGGg9ayPaceWfVbiz3Wo/E+g0BoAAdG64202p11aUIQCpSlHQAHqSaD5mX5BbcVxe5ZHeHvJgW6MuQ+rtvpSN6Tv1UfQD3kge+sj8rvUvJMouuQzwgS7nMemPhA0kLcWVqA+Wz2qxfjT56jZvK+oeGzS7j0R0KnzGl6RPeSeyU6+00g99+ilAEbCUqVWGg9yx3SfZLzCvNrkqjT4MhEmM8kAltxCgpKtHsdED17VqN4feVbPyxgce8w3GmrowlLV1gg6VGf130CSfLVolCtnY2N9SVAZW113E/IWR8aZexkmNyQh5I6JEdzZaktEgltwD1B16+oIBBBFBqbnmJWHN8Xl43kkFE23yk6Wg9lIV7lpPqlQPcEVRDmbwmZ1iLj9xxBK8sswJUlDCNTmk77BTQ/tnqBtvZOiSlIq3HCPO+C8pQ2GLdPTbr8UAvWiWsJeCtEq8s9g8kdKjtPcDRUlO9VKlBjXIZejSHI8hpxl5pRQ424kpUhQOiCD3BHwrx1rXn3GmBZ40U5bittujnSECQtvokJSDsJS8jTiR8goCoNy3wW8fXDzncdv98sjy1bQ24USmGx8AkhKz+KzQUGpVu7v4Hr60D+aeQLdKOu30q3rY/7q118lHglz8r0vK8YSn4hT5P7PLoKtUq41u8DcpSUquPJDLR33QxaCvt/lF0f1VIGL+DXi22uMvXidf744kfpGnZKWWHD8dNpCwPl10GfNd/YOGeTr1js7IomHXJq0woi5jsqU35CVtJQVkthei7sJOugK76rSfB+LOO8J8peMYfabe+1sIlBgOSQD6jzl7cI/nV2KgFJKSAQexBoMaKV23OmGnAOWsixVKCmNDllUTaur+x3AHGdn3noUkH5g1xNBfrwceIFjLrXFwTMrh05NGQG4cuQvvcWx6AqPq8B677rA6u56qs92IrGplxxl1DzLim3EKCkLSdFJHcEH3GreeHnxcuW6PGxvlQvSY7aQ2zfW0Fx0AHt9IQO6+3+ETtR0NpUSVUEkc/eFPG84kSb/AIc8xjl/dJW630H6FKVo91JSNtqJ1taAQdElBUoqqlfJXF2ecdzFMZZjkyEz19LcxKfMjOk710up2kkgb6dhQ94FarY/erRkNpZu1iucS5QHwS1IivJcbVo6OlJJGwexHuPavckMsyWHI8hpt5lxJQttaQpKknsQQfUH4UGNVK03zjw08O5UXXXMVbs8pwACRaHDF6dfBsfot/MoJqJ8h8D9hekdWP59coLOv7XOgIlK3/lIU2P9GgpBSrX3LwRZg26Rbs1sUhv+VIYdZP7Ehf8AXXgjeCTO1OpEnLsbbb96mw+sj8Cgf10FV6Vc+0+BxsONLu3I6lI2PMajWnpJHvAWp06+/p/CpNxHwkcPWNzzZsG65A4CFJ/OU09KCPglkNgj5K6qDPjF8cv+U3VFqxyzTrtNWNhmIwpxQG9dR0OyRvuToD31bHhHwcSFusXjlWUlpoaULLCe2pXcdnnk9gOxBS2TvYIWCNVcHHrDY8dtwt1gs9vtMMKKgxCjIZb2fU9KQBv519BakoSVKIAA2SaD1bPbLdZ7ZHtlqgx4MKMgNsx47YbbbSPclI7AVwHP/L2P8S4ku43BaJV2kJUm225K9LkL+J96Wx/fK93oNkgGNud/FhimINPWjBlRcnvn2S8hfVBj9t7LiT+lPp7KDr12pJGjRLMcnv8AmGQSb/kt0kXK5STtx54+73JSBoJSPclIAHuAoPzmGR3jLcnuGSX+YuZcp7xdfdUff6BIHuSkAJSkdgAAOwr5NKUFlvA3zLGwfI3sIySWGLDenwuM+vQRFlkBO1H3IcASkk7CSlB7AqVWgXYisZ6tp4XfFKbBGjYdyXIeetbSA3BvHSXHI4HYNvAbKka9Fjak6AIIO0BKviX8MVr5CfkZRiDsez5Os9b7bgIjTj7yvQJQ57+sA7I9obPUKLZzheVYPeDacssU20y+/Ql9HsOgdiptY2lxO/ekkfOtb7XcIN1t7Fxtk2PNhyEBxmRHdS424k+ikqSSCPmK8V8s9ovtuctt7tcG5wnCCuPMjpeaUR6bSoEHVBjrStHMx8JPD9+eL8GDdMedJUpX5tmewon4odCwB8k9IqL7t4HD1OLtXI3bf6NqTafQfNaXf/LQUzpVopXgm5ESsiLlGKup76LjkhBP4Bo1+Y/gn5JUoCRkuJNp95Q9IWf6WRQVfpVzbJ4HQHGnL1yISgK/SsxLXokb9EuKc7HXvKTUt4L4V+H8XdbkPWWTkMltfWhy8P8AnJHb0LSQltQ+SkmgoVxhxfnHJFyETE7FIltBYQ9MWOiMx6b63T7IIB30jaiPQGr3+HLw345xcWr7dXW75lRb0ZSkfoYhI9oMJPffu8w+0R6BAUpJm+BDiW+EzCgRWIkVhAbZZZbCENpHolKR2AHwFellOQ2PFrJIvWQ3SLbLdHTt1+Q4EJHwA+Kj6BI2SewBNB9QkAVTfnzxLxJXKuNYxiM8nHrRfIki83Blz2ZvlvJUplBHYtJ0dq9Fq1r2UhS+M8TfijnZrGmYjgfn23HnCWpU9W0SJ6PQpSPVtpXvH2lDQPSCpBrGCQdjsRQbL1Qb8o5a1RuXbJdUshDU2yIbKwPtuNvOdW/mErbH7KvjbJKZttizEfZfZQ6PuUAf/wB1Tv8AKZtj/YC8B3/1xST/ANWI/wD3QUzpSlB7Vohm43aHb0utMmU+hkOOrCEI6lAbUo9gBvufdWsbfInHLbaW287xVKEgBIF3Y7Afz6ySpQaocj8p4ZA48ySdac3xt+4xrTKdiNtXRla1upaUUJSkK2SVAAAetZX0pQKUpQexbZ022XBi4W2ZIhTI6w4xIjuFtxpY7hSVDRBHxFWt4i8Zt4tjDNt5Is6ryyga/OVvCW5Ou/22jpCz6DaS3oDuFGqlUoNS8M584iytoG3Zxa4zx6QWLi59DcCj/egO9IWfd7JUKkqO8zIZS8w6h1pY2laFBSSPkRWNVeaLKkxXA7FkPMLHoptZSR+IoNkq+dfr7Y7BE+mX68261Rt686bKQyj/ADlkCsil3++rQULvVyUkjRSZSyD/AE185SlKUVKUVE+pJoNIeRPFXxNirbzNuuj2TT0EpDFrbKm+rXYl5WmyknttBWfkaqFzl4i865Rbdta3EWLHlq/2thrJ80AnXnOdi56+mko7A9OxuoapQKUpQKUpQfpta23EuNrUhaSFJUk6II9CDU88WeKzk7Dg1Du8pvLLYggFu5KP0gJ2SemQPaJO/VwL0AAAKgSlBobg3jC4svbSEZAm54xK6AXPpEcyGOr+SlbQKj96kJqYsb5GwHJFNosOaY/cXXE9SWWLg0p3XzRvqH3EVkhSg2YpWOEOfOhq6okyRHOtbadUn+o17RyG/kaN8uZHwMtf/wDaDYN1xtptTjriW0JG1KUdAD764nIeXuLrA06u6Z/jjSmftstz23Xh/wBGglZ/ZWUTzzryyt51bij3JWok/wBNfig0KzLxi8WWhLjdhZvGRv8ARttTEb6OwVfyVKd6Vj7whVQZn3jK5GvXmMYtbrZi8ckFLgT9Lkj4jrcHlkH/AIvfzqtFKD6uUZHfspuy7tkd4nXacodJflvqcUE7JCQSeyQSdJGgN9hXyqUoFKUoOlwHPMwwO5G4YjkM20vKILiWV7ad1vXmNq2hetnXUDqrNcdeNi4xwzFz7FGpiAQFzrSvy3OkD1LKyUqUT8FoHwFVApQabYf4meGskSyhOWt2mS6Nli6sqjeX8lOEeV+xZqTbBkmO5Az51hv9quzX8uFMbfT+1BNY+UoNmKVjpFu92iI6ItzmsJ3vTb6kjf4GvI7fr46godvNxcSRohUpZBH7aDX+4z4NujKk3CbGhsJG1OPupbSPvJOqj3J+euHsdQlU/kCyvFW9JgOmarfwIYC9fjqsslqUtXUtRUT7yd1/KC8OfeNiwRm3GMIxSdcX9KSmTc1pYaSr3KCEFSlp+RKDVZ+VOcOSeSPNYyC/uNWxZ/2sgjyIutg6UkHbgBAI8wqI9xqNqUClKUClKUClKUHb8XcrZ3xrN87E78/FjrX1vQXP0kV49t9Tau2yEgdSdK12BFWl488bFofabj57ismE/oBUu0qDrSlE9yWlkKQkD4KWapHSg1Nxfnvh7I0FVv5AszJTraZ7phK38AHwjq/DdSHb50K4xkybfMjy2FDaXWHQtJ+4g6rG+v0hSkK6kKKT8QdUGy1KyAg5VlEA7g5JeIp1r9DOcR2/BVfubmOXTkBE3Kr5JSDsB64OrA/ar5mg10uM6DboqpVwmR4cdHdTr7obQPvJOqjfLPEFw7jSNzc7tUtwpJS3bVmaSR7tshQSf8oisuXFrcV1OLUtR96js1+aC5fI3jZ6m1xePsUUkkDU28qGx67AZbV92lFz701VnkDPcwz66i5Zff5l1fTvy0uqCWmdgAhttICEb0N9IGyNnZrmqUClKUGwGDsPRcKsUaSVF5m3R23CreyoNpB3vv61VH8piR9CwNPvLk8/0R6qNaMryi0KCrTkl5t5A0DFnONaHw9lQr+5LlmU5MmMjJMlvN6TF6vo4uE52QGurXV09aj076U7166HwoPi0pSgUpSgUpSgUpSgUpSgUpSgUpSgUpSgUpSgUpSgUpSgUpSgUpSgUpSgUpSgUpSgUpSgUpSgUpSgUpSgUpSgUpSgUpSgUpSgUpSgUpSgUpSgUpSgUpSgUpSgUpSgUpSgUpSgVIti4kvUnFI+V5Je7Dh9lmDqgvXqQtDs5IIClMMtoW4sDaTvpA0oEEiuY46tUO+8g45ZLgpSYdwusWLIKVdJDbjqUqIPu7E966fxKXu43rnDKxOc/RW25P2yCwkdLceNHcU202hPolICd6GgSpR9SaDxZDxdNhYhJy2w5PjeVWaEUic5a5Sw9DClhCFOsPIQ4kKUdAhJHrXqcdceSsyseQXv6wWSx22wJjqmyLkp4JAfWW0dIabWT7QAPb++Hz1xYJG+/rU08G2q6XvgvmG12W2zLnPfYs/kxYjCnnXOmb1HpQkEnSQSdD0BPuoPi2fh1zIH1QcW5FwS+3Uj9BbmZr8d+Sr3Ia+kMtoUr5dQqNp8SVAnPwZ0Z6LLjOqafYeQUONLSdKSpJ7hQIIIPcEVIeIcNcqTsgipOKXzHW2nA87dbpFdgx4KEHqU8t1wJCQgAq7Hq7dgTXpeIbIbPlXNeVX+wBP5slTj5C0jQdCUhBdHyWUlffv7Xeg+1l3C7WJ5FLx7IeUcFgXOIUh+OtU9RR1IStPdMUjulST2PvrisyxyBj4ifQcwsGR/SOvr/Nf0j9B09Ouvzmm/tdR1rf2TvXbc8eKjEsIufPeTTbvyrarHNcVG8yC9aZry2dRmgNrbbKDsAK7E+vfvsVAOaWmyWe6oi2HKYuSxVMhapceI9HSlZJBR0vJSokAA71r2vkaDx4Vjlzy7LLXjFmaDk+5SUR2QrfSkqPdStAkJSNqJ0dAE+6vc5Iw65YJlT2P3OTCmKSy1IYmQXC5GlMuoC0OtLIHWghXqBrYI91dtxUBhXFuUcmuEIucsKxzHTsdSH3kblSE6IUktsHpSsdup7Vf26j6+eHqHd+7l9wB5NvlqJ2t21SFkx1EqOz5TxW2EpHZLid0HJYxh9qvNoRPl8h4pZHVKUkxLh9M85Oj6nymFp0fdpVdNkXDkbHrmLbeeVMDiSiy0+Gyucr9G6gLQraYpHdKgfxqK6k/xNf7pzX/MNp//AAGKDl8Iwq4ZdJv7NsmwUix2eVd31vKWEusxwCoN6ST1EHsFBI+JFMRwq55Rj2S3e1SYal49DROkwlKX9IejlYS442Akgpb2FL2RoEa3Xb+GL+6eSP8A/Pbx/wCGiuW4QzFvBuSrXe5rQkWlalRLtGUkrRIhPDoeQpG/b9klQSe3UlNBxVdJe8OuNnwaw5ZOkw0MX5x8QYoWoyFNsqCFuqGtJR17SNnZIJA0N10994mujHP54stjhfVJuKGoMofpAqI4A4iQensQGSFq16aV8K9Pn3KIGTciyEWI/wCx2ysN2ayJCuoCHHHQhQOgT1nqc79/boPoTuIRa7ZY5t+5Ew2zLvVqYusWNKVMLoYeB6Sry46kg7SoEAnuPho1zWXYnbLFa0TIWeYxkDing0Y1tMrzUgpUes+ayhPSOkDsSdqHapl5mxrErzZuMZN/5Gt2MyUYDbG0RZFtlyFLQC6Q4FMtqSASSNE79k9tEVC+dWHGrIIf1dzmFlJe8zz/AKNAkxvo/T09O/OQnq6tq+zvXT39RQcxSldNimO2G729yTdM9smPPJdKExpsWY4tadA9YLDDidEkjRIPsntrWw5mld79SMQ/XDif7vun8JT6kYh+uHE/3fdP4Sg4Kld79SMQ/XDif7vun8JT6kYh+uHE/wB33T+EoOCpXe/UjEP1w4n+77p/CU+pGIfrhxP933T+EoOCpXe/UjEP1w4n+77p/CU+pGIfrhxP933T+EoOCpXe/UjEP1w4n+77p/CU+pGIfrhxP933T+EoOCpXe/UjEP1w4n+77p/CU+pGIfrhxP8Ad90/hKDgqV3v1IxD9cOJ/u+6fwlPqRiH64cT/d90/hKDgqV3v1IxD9cOJ/u+6fwlPqRiH64cT/d90/hKDgqV3v1IxD9cOJ/u+6fwlPqRiH64cT/d90/hKDgqV3v1IxD9cOJ/u+6fwlPqRiH64cT/AHfdP4Sg4Kld79SMQ/XDif7vun8JT6kYh+uHE/3fdP4Sg4Kld79SMQ/XDif7vun8JT6kYh+uHE/3fdP4Sg4Kld79SMQ/XDif7vun8JXNZXarbaLg3GteS2/IWVMhxUmEy+2hCipQ6CH20K2AAdga9od970Hx68kZh6TIajR2lvPOrCG20JKlLUToAAepJ91eOpU8PESLabjeuT7qw29AwuIJcdpwbS/cnCUQmiAQrXmbcJG9BrvQfC5e4yv/ABldYMC9ybbNE1hbjUm3PKdYC23FNOslZSB5ja0EKSN9JIrimm3HXUNNIU44tQSlKRsqJ9AB7zUv4hJk8kcRZVidyfXLyGxuu5RaHnldTjyDoXBnqUd909LwSkbUpCjXpeF1thrkx++LYjyZVgslwu8CM8gLS9KYjrU0Ne8hWljXcFAPu3QeObw5LsMWOrOM1xTEZz6QsWuc+89OaSoBSS61HacLQIIICiD8QNV8LPuOrtiVrg3sXOy36xT1lqPdbPL89guhIUplQISttwJIJStI9e29HXKXKdMudxk3G4SnpUyU6p5991ZUt1xRJUpRPckkkk19Y4pdhx6nOT5H5oVdjaR+k/SeeGg6fZ19npI779aD6/H3HkjLsdv2QLyOx2K2WJcZEt+5qfAJkKWlvpDTSye6DvsPUfPXuq46sIST/qvYGdD0H5w7/wD2tdbwbbrVdOBuVYd5yCPYIa5VkK5r8Z19CCHXyAUtJUo7PbsPvrkL3huBQrRLl2/l6z3OW00Vsw27NPbU+oeiApbQSkn4kgUHweNcRuGeZvbMStUmJGm3FakNOylKDSSlCl+0UpUfRJHYHvXpZdj14xPJZ+OX+E5CucB0tPsrHofUEH3pIIUFDsQQRsEVIfhB/wDiQw3/AJU7/wCA5X3bQs874O3jst9s8k4zDV+Z3l9l32AgFSoqj732xtSD/fJ3sfaWAitzErgjjdnOzIifm927rtKWepXneahlLpVrp6ejpWB9re/d76/mA4bkedZAmx4zb1TJflqedJWENsNJ+044tRCUIGx3J9SANkgHtpiVI8JcBC0lKk55KBBGiD9BYr2rfMk2PwkTHbSlcdzIcuMC6SW97cjsRUONMKPuBW4tXuJ0R3G6D544mtS7oq0NcwccuXIEjo+myUx1ED0EksBon3D2tfOvk2XizKbhyNP48kpiWvJ4rLqm4Mx3RkuoR1hhtaApHWtOykqIQdfa7jfC17NrnTLXc4tzt8lyNNiPIfjvtq0ttxCgpKgfcQQDQeutKkLKFpKVJOiCNEGujzDDrjitox6bdZUNMi+wfzgzBQVl9iOpRDS3dpCR5gBUkJUo9I2oJ2AZxkYxiWeTo3P1xEePirbK5eYWxpXQv86tFA+jNJ9SmUtbagdnQW51KSdCoGz3KLrmuY3PKb04lc64vl1wI30NjQCW0gkkJSkJSBs6CRQfDpSlB+m1rbWlaFKStJBSpJ0QfiKmfJLzxvy2E5Fk2RO4Pm3kIRcnl29yTb7s4kBIeAZBWw4QPaHSUHQI7lRMLUoJByOycXWLE5AhZnOyzJZAQIwt8FyJBhaX7ZcU+kOOkp7JCUpA77PpXucYZfbsd4h5LtKru9b73eGrYm1oZDgW6WpXW7paBpGkb+0RvehuoypQSNxdyVJs18fg5k/cL/iV5Y+g3qA9IU4VMk7DzYWSA80rS0K7HY0CnexxuVwbXbMjnQbJe2r5bWnSIs9thxkPt+qVFDgCkq0dEEdiDoqGifl0oLB86s8V8icrXrMYXMdqgx7ipkoYesdxUtHQw22dkM69UE/jUSZzYMYsqYZx7OoOUF4rD4j2+TG+jgdPST5yE9XVtX2d66e/qK5elBNGe8u3THfzLh/E+Y3GJjNitjUcSYSnY4uEpe3ZEgpWAsbcWoBKvQJ7djX8405xyhWXMW/kjK7xecPujTluvMaTIW4kRn0FCnAACoKRsLBSOr2SB61DFKD2rvHixLtMiwZyLhFZfW2xLQ2pCX0BRCXAlQCkhQ0dEAjfeuy52v1oyPPEXKxzRMiJtNujl0NrR+kaiNNuDSwD2UlQ3rR91cHSgkfgjJbJjT2brvc4RBc8NuVth/olr82S8hIbb9lJ1sg91aSNdyKjilKCwNs5WxRrhiPdJDz/APqoWuzPYrbj5SikQHFApkhYSEoW20p1lJCurZ2QQdiv1KUE8cgnjXPbPgshzlW22WVZ8Sg2iXFkWec6pLzXWpftIaKSAV67E+h91R1mOMYbaLP9LsXJdtyOZ5qUfQ2LXMYV0kHa+p1tKe2h23vvXGUoFKUoFKUoFKUoFKUoFKUoFKUoFKUoFKUoFKUoFKUoFKUoFKUoFKUoFKUoFS/K5MewjjPFsU4yyiZEluJcuuRzYXmMqXLd9lEfakhWmm0JB6SUKUrY3qogpQStifiA5Ts+T2y6Tszvd1iRZKHZEGRLKm5LYPttqB2NKTsb123sdwK+bMya2cec6vZTxdc2p1rgz1SLYtyO4hCmHE+1HWlwBeglamiexOiQRsGo7pQS3f7JwzlLyr5jucrwlclYW/YrvbJEhEVR7rDL8dKwtsEkJCkpVoDet9vHyFf8JtPEULjLEb3NyVaL6q9S7suEYkfqMcMhpptZLih22VKCfTsDv2YopQSzw9c8Qc4qz/D8my2Pjci9P2xyG8/CkSELDDjynNhlCiOyk+uvX79emnBONOodXONlA33IsFx/9moypQSH4b8isuJc241kWQzhBtcJ9xch8tLc6AWlpHsoBUe5A7D31w1ruE21XWNdLbKdizYjyX477StLbcSdpUD7iCAa9WlBO3NfJ+IZ7w3akW+E3acskX9dyv8ABZaWGnnzHS0uU2ddAS50IJTvqCirYV9tXI8TZ1YbVYbvg2eWuXdMPvK0PqMNSRKt0tAIRJj9Xs9Wj0qB11DXfQKVRvSglMYPxK3cFOuc3RnrYlHWAzjk0TFnW+gNqSGwfdsua99cDlq8ecyScrFGLmxZPN1DRcnUOSegADbhQkJ2Ts6AOt62rXUflUoO7s99s7HBeRY69MSm7zL7Blx4/lLJW001IStXUB0jRcT2JB79hXCUpQKUpQKUpQKUpQKUpQKUpQKUpQKUpQKUpQKUpQKUpQKUpQKUpQKUpQKUpQKUpQKUpQKUpQKUpQKUpQKUpQKUpQKUpQKUpQKUpQKUpQKUpQKUpQKUpQKUpQKUpQKUpQKUpQKUpQf/2Q==" alt="Acod Creative Agency">
+    <div class="hdiv"></div>
+    <div>
+      <div class="htitle">Benchmarking 360°</div>
+      <div class="hsub">Consultorias de Franquias · Abr/2026</div>
+    </div>
+  </div>
+  <div class="hright">
+    <img class="logo-wings" style="display:none" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCAGDBI8DASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAj/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFAEBAAAAAAAAAAAAAAAAAAAAAP/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/AIyAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB//Z" alt="Wings Company">
+    <div class="htag">Estratégico</div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nb active" onclick="show('ov',this)">Visão Geral</button>
+  <button class="nb" onclick="show('inter',this)">Interseção Top 3</button>
+  <button class="nb" onclick="show('ads',this)">Anúncios</button>
+  <button class="nb" onclick="show('soc',this)">Redes Sociais</button>
+  <button class="nb" onclick="show('pos',this)">Posicionamento</button>
+  <button class="nb" onclick="show('kw',this)">Keywords</button>
+  <button class="nb" onclick="show('aud',this)">Público-Alvo</button>
+  <button class="nb" onclick="show('gap',this)">Gaps & Oportunidades</button>
+  <button class="nb" onclick="show('ch',this)">Canais de Crescimento</button>
+</div>
+
+<!-- VISÃO GERAL -->
+<div id="ov" class="panel active">
+  <div class="eye">Diagnóstico competitivo</div>
+  <div class="stitle">Wings Company no mercado</div>
+  <div class="krow">
+    <div class="kpi"><div class="kpi-l">Instagram Wings</div><div class="kpi-v">4,5K</div><div class="kpi-s">Líder: RZD com 29K</div></div>
+    <div class="kpi"><div class="kpi-l">Google Ads — líder</div><div class="kpi-v">300</div><div class="kpi-s">GoAkira · Wings sem dados</div></div>
+    <div class="kpi"><div class="kpi-l">Território RJ digital</div><div class="kpi-v">Vazio</div><div class="kpi-s">Nenhum concorrente foca no RJ</div></div>
+    <div class="kpi"><div class="kpi-l">Anos de mercado</div><div class="kpi-v">30+</div><div class="kpi-s">1.300+ marcas formatadas</div></div>
+    <div class="kpi"><div class="kpi-l">Concorrentes mapeados</div><div class="kpi-v">7</div><div class="kpi-s">Todos baseados em São Paulo</div></div>
+    <div class="kpi"><div class="kpi-l">Canais a desenvolver</div><div class="kpi-v">8</div><div class="kpi-s">Além de mídia paga</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="btitle">Scorecard de maturidade digital</div>
+      <div class="tw">
+        <table class="dt">
+          <thead><tr><th>Empresa</th><th>Tráf. Pago</th><th>Social</th><th>SEO</th><th>Autoridade</th></tr></thead>
+          <tbody>
+            <tr class="you"><td><strong>Wings</strong> <span class="badge bo">você</span></td><td><div class="dots"><div class="dot don"></div><div class="dot don"></div><div class="dot doff"></div><div class="dot doff"></div><div class="dot doff"></div></div></td><td><div class="dots"><div class="dot don"></div><div class="dot doff"></div><div class="dot doff"></div><div class="dot doff"></div><div class="dot doff"></div></div></td><td><div class="dots"><div class="dot don"></div><div class="dot doff"></div><div class="dot doff"></div><div class="dot doff"></div><div class="dot doff"></div></div></td><td><div class="dots"><div class="dot don"></div><div class="dot don"></div><div class="dot doff"></div><div class="dot doff"></div><div class="dot doff"></div></div></td></tr>
+            <tr><td>GoAkira <span class="badge bd">líder</span></td><td><div class="dots"><div class="dot don"></div><div class="dot don"></div><div class="dot don"></div><div class="dot don"></div><div class="dot don"></div></div></td><td><div class="dots"><div class="dot don"></div><div class="dot don"></div><div class="dot don"></div><div class="dot don"></div><div class="dot doff"></div></div></td><td><div class="dots"><div class="dot don"></div><div class="dot don"></div><div class="dot don"></div><div class="dot don"></div><div class="dot doff"></div></div></td><td><div class="dots"><div class="dot don"></div><div class="dot don"></div><div class="dot don"></div><div class="dot don"></div><div class="dot don"></div></div></td></tr>
+            <tr><td>Bittencourt</td><td><div class="dots"><div class="dot don"></div><div class="dot don"></div><div class="dot doff"></div><div class="dot doff"></div><div class="dot doff"></div></div></td><td><div class="dots"><div class="dot don"></div><div class="dot don"></div><div class="dot don"></div><div class="dot don"></div><div class="dot doff"></div></div></td><td><div class="dots"><div class="dot don"></div><div class="dot don"></div><div class="dot don"></div><div class="dot doff"></div><div class="dot doff"></div></div></td><td><div class="dots"><div class="dot don"></div><div class="dot don"></div><div class="dot don"></div><div class="dot don"></div><div class="dot doff"></div></div></td></tr>
+            <tr><td>Cherto</td><td><div class="dots"><div class="dot don"></div><div class="dot don"></div><div class="dot doff"></div><div class="dot doff"></div><div class="dot doff"></div></div></td><td><div class="dots"><div class="dot don"></div><div class="dot don"></div><div class="dot don"></div><div class="dot doff"></div><div class="dot doff"></div></div></td><td><div class="dots"><div class="dot don"></div><div class="dot don"></div><div class="dot don"></div><div class="dot doff"></div><div class="dot doff"></div></div></td><td><div class="dots"><div class="dot don"></div><div class="dot don"></div><div class="dot don"></div><div class="dot don"></div><div class="dot don"></div></div></td></tr>
+            <tr><td>RZD</td><td><div class="dots"><div class="dot don"></div><div class="dot don"></div><div class="dot doff"></div><div class="dot doff"></div><div class="dot doff"></div></div></td><td><div class="dots"><div class="dot don"></div><div class="dot don"></div><div class="dot don"></div><div class="dot don"></div><div class="dot doff"></div></div></td><td><div class="dots"><div class="dot don"></div><div class="dot don"></div><div class="dot doff"></div><div class="dot doff"></div><div class="dot doff"></div></div></td><td><div class="dots"><div class="dot don"></div><div class="dot don"></div><div class="dot doff"></div><div class="dot doff"></div><div class="dot doff"></div></div></td></tr>
+            <tr><td>Inova</td><td><div class="dots"><div class="dot don"></div><div class="dot don"></div><div class="dot don"></div><div class="dot doff"></div><div class="dot doff"></div></div></td><td><div class="dots"><div class="dot don"></div><div class="dot don"></div><div class="dot doff"></div><div class="dot doff"></div><div class="dot doff"></div></div></td><td><div class="dots"><div class="dot don"></div><div class="dot don"></div><div class="dot doff"></div><div class="dot doff"></div><div class="dot doff"></div></div></td><td><div class="dots"><div class="dot don"></div><div class="dot don"></div><div class="dot don"></div><div class="dot doff"></div><div class="dot doff"></div></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="cardd">
+      <div class="btitle" style="color:var(--orange)">Os 3 maiores insights estratégicos</div>
+      <div style="border-bottom:1px solid #2a2a2a;padding-bottom:16px;margin-bottom:16px"><div style="font-size:13px;font-weight:600;color:#fff;margin-bottom:5px;font-family:'Syne',sans-serif">01 — Território RJ é completamente vazio</div><div style="font-size:13px;color:#aaa;line-height:1.6">Nenhum concorrente tem presença digital focada no Rio de Janeiro. Keywords locais têm competição zero — oportunidade exclusiva da Wings capturar antes de qualquer player.</div></div>
+      <div style="border-bottom:1px solid #2a2a2a;padding-bottom:16px;margin-bottom:16px"><div style="font-size:13px;font-weight:600;color:#fff;margin-bottom:5px;font-family:'Syne',sans-serif">02 — GoAkira domina o digital nacional</div><div style="font-size:13px;color:#aaa;line-height:1.6">300 anúncios Google, ecossistema de 7 unidades e YouTube com 120K inscritos. É o benchmark de maturidade, mas totalmente concentrado em SP.</div></div>
+      <div><div style="font-size:13px;font-weight:600;color:#fff;margin-bottom:5px;font-family:'Syne',sans-serif">03 — Conteúdo é o diferencial ignorado</div><div style="font-size:13px;color:#aaa;line-height:1.6">Bittencourt, Cherto e GoAkira constroem autoridade via blog, podcast e YouTube há anos. Wings tem YouTube ativo mas não aproveita o canal ao máximo.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- INTERSEÇÃO TOP 3 -->
+<div id="inter" class="panel">
+  <div class="eye">Inteligência Competitiva</div>
+  <div class="stitle">O que os 3 maiores fazem em comum — e você pode fazer também</div>
+
+  <div class="venn-wrap">
+    <div class="venn-title">Práticas unânimes entre GoAkira · Bittencourt · Cherto</div>
+    <div class="venn-common">
+      <span class="venn-pill">Autoridade de fundadores</span>
+      <span class="venn-pill">Conteúdo educativo contínuo</span>
+      <span class="venn-pill">Asset de comunidade próprio</span>
+      <span class="venn-pill">Prova social com cases nomeados</span>
+      <span class="venn-pill">Presença em múltiplos canais</span>
+      <span class="venn-pill">Diagnóstico gratuito como entrada</span>
+      <span class="venn-pill">Serviços além da formatação</span>
+      <span class="venn-pill">LinkedIn ativo com autoridade</span>
+    </div>
+  </div>
+
+  <div class="inter-grid">
+
+    <div class="inter-card">
+      <div class="inter-num">01</div>
+      <div class="inter-title">Fundadores são a marca</div>
+      <div class="inter-desc">Os três players usam os rostos dos fundadores como principal veículo de autoridade. Marcelo Cherto (fundou a ABF), Lyana Bittencourt (palestrante nacional) e José Fugice (120K no YouTube) são mais conhecidos que as próprias empresas em muitos casos.</div>
+      <div class="inter-who">
+        <span class="inter-tag itg-go">GoAkira — José Fugice</span>
+        <span class="inter-tag itg-bi">Bittencourt — Lyana</span>
+        <span class="inter-tag itg-ch">Cherto — Marcelo Cherto</span>
+      </div>
+      <div class="inter-action">
+        <div class="inter-action-label">Ação para Wings</div>
+        <div class="inter-action-text">Ativar o(s) fundador(es) como porta-vozes no LinkedIn e YouTube — posts de opinião sobre franchising, aparições em vídeo e entrevistas constroem autoridade pessoal que a concorrência não pode copiar.</div>
+      </div>
+    </div>
+
+    <div class="inter-card">
+      <div class="inter-num">02</div>
+      <div class="inter-title">Conteúdo educativo como canal de aquisição</div>
+      <div class="inter-desc">Todos os três produzem conteúdo educativo de forma consistente. GoAkira tem blog ativo e podcast no Spotify. Bittencourt tem blog editorial robusto e artigos de opinião. Cherto tem o podcast "Franqueamente" e artigos. O conteúdo nutre leads antes mesmo do primeiro contato comercial.</div>
+      <div class="inter-who">
+        <span class="inter-tag itg-go">GoAkira — Blog + Podcast</span>
+        <span class="inter-tag itg-bi">Bittencourt — Blog editorial</span>
+        <span class="inter-tag itg-ch">Cherto — Podcast + Artigos</span>
+      </div>
+      <div class="inter-action">
+        <div class="inter-action-label">Ação para Wings</div>
+        <div class="inter-action-text">Wings já tem canal no YouTube (@wings.companybr) — o próximo passo é regularidade e SEO nos vídeos. Adicionar um blog com artigos sobre "como franquear negócio RJ" e termos locais fecha o ciclo de conteúdo.</div>
+      </div>
+    </div>
+
+    <div class="inter-card">
+      <div class="inter-num">03</div>
+      <div class="inter-title">Asset de comunidade próprio</div>
+      <div class="inter-desc">Cada um dos três tem um ativo de comunidade que gera pertencimento, networking e reconhecimento de mercado. Isso cria um ecossistema ao redor da consultoria que vai além da prestação de serviço e dificulta a troca por concorrente.</div>
+      <div class="inter-who">
+        <span class="inter-tag itg-go">GoAkira — Missões NRF + Cursos</span>
+        <span class="inter-tag itg-bi">Bittencourt — BCONNECTED</span>
+        <span class="inter-tag itg-ch">Cherto — Franchising University</span>
+      </div>
+      <div class="inter-action">
+        <div class="inter-action-label">Ação para Wings</div>
+        <div class="inter-action-text">Criar um evento ou comunidade com identidade própria no Rio de Janeiro — "Wings Summit Rio" ou "Franchising RJ" posiciona a Wings como hub regional do franchising carioca, território que nenhum concorrente ocupa.</div>
+      </div>
+    </div>
+
+    <div class="inter-card">
+      <div class="inter-num">04</div>
+      <div class="inter-title">Cases nomeados com marcas conhecidas</div>
+      <div class="inter-desc">Os três expõem cases com marcas reconhecidas pelo público — isso é fundamental para vencer a objeção "você já fez isso antes?". GoAkira cita Di Santinni e Oggi Sorvetes. Cherto cita Kopenhagen e Havaianas. Bittencourt cita Reserva e clientes de varejo.</div>
+      <div class="inter-who">
+        <span class="inter-tag itg-go">GoAkira — Di Santinni, Oggi</span>
+        <span class="inter-tag itg-bi">Bittencourt — Reserva, varejo</span>
+        <span class="inter-tag itg-ch">Cherto — Kopenhagen, Havaianas</span>
+      </div>
+      <div class="inter-action">
+        <div class="inter-action-label">Ação para Wings</div>
+        <div class="inter-action-text">Mapear as 5–10 marcas mais reconhecidas do portfólio e criar cases públicos com antes/depois, números e depoimento em vídeo. Marcas cariocas conhecidas têm apelo regional ainda maior.</div>
+      </div>
+    </div>
+
+    <div class="inter-card">
+      <div class="inter-num">05</div>
+      <div class="inter-title">Serviços além da formatação</div>
+      <div class="inter-desc">Nenhum dos três se limita a formatar franquias. Todos oferecem expansão, gestão de rede, captação de franqueados e consultoria estratégica. Isso aumenta o LTV do cliente e cria receita recorrente — o franqueador que formata volta para contratar expansão.</div>
+      <div class="inter-who">
+        <span class="inter-tag itg-go">GoAkira — 7 unidades de negócio</span>
+        <span class="inter-tag itg-bi">Bittencourt — Digital + Internacional</span>
+        <span class="inter-tag itg-ch">Cherto — Canais + Treinamento</span>
+      </div>
+      <div class="inter-action">
+        <div class="inter-action-label">Ação para Wings</div>
+        <div class="inter-action-text">Comunicar claramente os serviços pós-formatação: expansão, captação de franqueados, consultoria de rede. Criar pacotes de continuidade para clientes que já formataram — o pós-venda é onde o ticket médio cresce.</div>
+      </div>
+    </div>
+
+    <div class="inter-card">
+      <div class="inter-num">06</div>
+      <div class="inter-title">Diagnóstico gratuito como porta de entrada</div>
+      <div class="inter-desc">Os três usam alguma forma de diagnóstico, análise ou reunião gratuita como primeiro passo do funil. É o padrão do setor — sem essa isca, o lead não entra no processo comercial. A gratuidade reduz a fricção inicial e filtra leads que já têm intenção real.</div>
+      <div class="inter-who">
+        <span class="inter-tag itg-go">GoAkira — diagnóstico grátis</span>
+        <span class="inter-tag itg-bi">Bittencourt — reunião inicial</span>
+        <span class="inter-tag itg-ch">Cherto — análise franqueabilidade</span>
+      </div>
+      <div class="inter-action">
+        <div class="inter-action-label">Ação para Wings</div>
+        <div class="inter-action-text">Wings já faz reunião gratuita — o próximo nível é criar uma landing page dedicada para isso, com formulário específico, prova social e resposta em até 2h. A velocidade de resposta no topo do funil é decisiva.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="card">
+    <div class="btitle">Resumo — o que aplicar primeiro</div>
+    <div class="tw">
+      <table class="dt">
+        <thead><tr><th>Prática comum</th><th>Dificuldade</th><th>Impacto</th><th>Prazo p/ Wings</th><th>Status Wings</th></tr></thead>
+        <tbody>
+          <tr><td>Diagnóstico gratuito com LP dedicada</td><td><span class="vol cl">Baixa</span></td><td><span class="vol vh">Alto</span></td><td>30 dias</td><td><span class="badge bo">Parcial — sem LP</span></td></tr>
+          <tr><td>Fundadores como porta-vozes</td><td><span class="vol cl">Baixa</span></td><td><span class="vol vh">Alto</span></td><td>30 dias</td><td><span class="badge bgr">Não iniciado</span></td></tr>
+          <tr><td>Cases nomeados públicos</td><td><span class="vol cm">Média</span></td><td><span class="vol vh">Alto</span></td><td>60 dias</td><td><span class="badge bgr">Não mapeado</span></td></tr>
+          <tr><td>Conteúdo educativo regular (YouTube)</td><td><span class="vol cm">Média</span></td><td><span class="vol vh">Alto</span></td><td>60 dias</td><td><span class="badge bo">Canal existe, falta regularidade</span></td></tr>
+          <tr><td>Serviços pós-formatação comunicados</td><td><span class="vol cm">Média</span></td><td><span class="vol vh">Alto</span></td><td>60 dias</td><td><span class="badge bgr">Não comunicado</span></td></tr>
+          <tr><td>Asset de comunidade próprio</td><td><span class="vol ch">Alta</span></td><td><span class="vol vh">Alto</span></td><td>6–12 meses</td><td><span class="badge bgr">Não existe</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ANÚNCIOS -->
+<div id="ads" class="panel">
+  <div class="eye">Mídia Paga</div>
+  <div class="stitle">Volume de anúncios por empresa</div>
+  <div class="g2">
+    <div class="card">
+      <div class="btitle">Google Ads</div>
+      <div class="blist">
+        <div class="bi"><div class="bm"><span>GoAkira</span><span class="v">300</span></div><div class="bt"><div class="bf fo" style="width:100%"></div></div></div>
+        <div class="bi"><div class="bm"><span>Inova Franquias</span><span class="v">72</span></div><div class="bt"><div class="bf fo" style="width:24%"></div></div></div>
+        <div class="bi"><div class="bm"><span>Cherto Consultoria</span><span class="v">53</span></div><div class="bt"><div class="bf fo" style="width:17.7%"></div></div></div>
+        <div class="bi"><div class="bm"><span>RZD Franchising</span><span class="v">37</span></div><div class="bt"><div class="bf fo" style="width:12.3%"></div></div></div>
+        <div class="bi"><div class="bm"><span>Grupo Bittencourt</span><span class="v">28</span></div><div class="bt"><div class="bf fo" style="width:9.3%"></div></div></div>
+        <div class="bi"><div class="bm"><span>GSP Franquias</span><span class="v">3</span></div><div class="bt"><div class="bf fg" style="width:1%"></div></div></div>
+        <div class="bi"><div class="bm"><span>Be.Franchising</span><span class="v">3</span></div><div class="bt"><div class="bf fg" style="width:1%"></div></div></div>
+        <div class="bi"><div class="bm"><span>Go Franchise</span><span class="v">2</span></div><div class="bt"><div class="bf fg" style="width:0.7%"></div></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="btitle">Meta Ads</div>
+      <div class="blist">
+        <div class="bi"><div class="bm"><span>GoAkira</span><span class="v">41</span></div><div class="bt"><div class="bf fd" style="width:100%"></div></div></div>
+        <div class="bi"><div class="bm"><span>Inova Franquias</span><span class="v">40</span></div><div class="bt"><div class="bf fd" style="width:97.6%"></div></div></div>
+        <div class="bi"><div class="bm"><span>Grupo Bittencourt</span><span class="v">16</span></div><div class="bt"><div class="bf fd" style="width:39%"></div></div></div>
+        <div class="bi"><div class="bm"><span>GSP Franquias</span><span class="v">7</span></div><div class="bt"><div class="bf fd" style="width:17.1%"></div></div></div>
+        <div class="bi"><div class="bm"><span>Cherto</span><span class="v">—</span></div><div class="bt"><div class="bf fg" style="width:0.5%"></div></div></div>
+        <div class="bi"><div class="bm"><span>RZD Franchising</span><span class="v">—</span></div><div class="bt"><div class="bf fg" style="width:0.5%"></div></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="btitle">Formatos de conteúdo utilizados</div>
+    <div class="tw">
+      <table class="dt">
+        <thead><tr><th>Empresa</th><th>Meta Ads</th><th>Google Ads</th><th>Formatos</th><th>Destaque</th></tr></thead>
+        <tbody>
+          <tr class="you"><td><strong>Wings Company</strong></td><td><span class="badge bo">Ativo</span></td><td><span class="badge bo">Ativo</span></td><td>Padrão</td><td>Cauda longa em expansão</td></tr>
+          <tr><td>GoAkira</td><td><span class="badge bd">41</span></td><td><span class="badge bd">300</span></td><td>Tudo</td><td>Maior volume do mercado</td></tr>
+          <tr><td>Inova Franquias</td><td><span class="badge bg">40</span></td><td><span class="badge bg">72</span></td><td>Padrão, Nicho, Expansão, Arquitetura</td><td>Maior diversidade de formatos</td></tr>
+          <tr><td>Grupo Bittencourt</td><td>16</td><td>28</td><td>Ebook, Padrão, Display, Arquitetura</td><td>Único com ebook como isca</td></tr>
+          <tr><td>Cherto</td><td><span class="badge bgr">—</span></td><td>53</td><td>Padrão / Nichado</td><td>Foco exclusivo em Google</td></tr>
+          <tr><td>RZD Franchising</td><td><span class="badge bgr">—</span></td><td>37</td><td>Padrão / Nichado</td><td>Maior Instagram sem Meta Ads</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- REDES SOCIAIS -->
+<div id="soc" class="panel">
+  <div class="eye">Presença Orgânica</div>
+  <div class="stitle">Redes sociais e canais de conteúdo</div>
+  <div class="g2">
+    <div class="card">
+      <div class="btitle">Instagram — seguidores</div>
+      <div class="blist">
+        <div class="bi"><div class="bm"><span>RZD Franchising</span><span class="v">29.000</span></div><div class="bt"><div class="bf fo" style="width:100%"></div></div></div>
+        <div class="bi"><div class="bm"><span>Grupo Bittencourt</span><span class="v">23.000</span></div><div class="bt"><div class="bf fo" style="width:79.3%"></div></div></div>
+        <div class="bi"><div class="bm"><span>GoAkira</span><span class="v">18.000</span></div><div class="bt"><div class="bf fo" style="width:62.1%"></div></div></div>
+        <div class="bi"><div class="bm"><span>Cherto</span><span class="v">11.000</span></div><div class="bt"><div class="bf fo" style="width:37.9%"></div></div></div>
+        <div class="bi"><div class="bm"><span style="color:var(--orange);font-weight:600">Wings Company</span><span class="v" style="color:var(--orange)">4.542</span></div><div class="bt"><div class="bf fd" style="width:15.7%"></div></div></div>
+      </div>
+      <div class="bnote">Wings está <strong>6× abaixo</strong> do concorrente mais fraco em seguidores</div>
+    </div>
+    <div class="card">
+      <div class="btitle">LinkedIn — seguidores</div>
+      <div class="blist">
+        <div class="bi"><div class="bm"><span>GoAkira</span><span class="v">5.489</span></div><div class="bt"><div class="bf fd" style="width:100%"></div></div></div>
+        <div class="bi"><div class="bm"><span>Cherto</span><span class="v">4.685</span></div><div class="bt"><div class="bf fd" style="width:85.4%"></div></div></div>
+        <div class="bi"><div class="bm"><span>RZD Franchising</span><span class="v">3.335</span></div><div class="bt"><div class="bf fd" style="width:60.8%"></div></div></div>
+        <div class="bi"><div class="bm"><span>Inova Franquias</span><span class="v">641</span></div><div class="bt"><div class="bf fd" style="width:11.7%"></div></div></div>
+        <div class="bi"><div class="bm"><span style="color:var(--orange);font-weight:600">Wings Company</span><span class="v" style="color:var(--orange)">Canal existe</span></div><div class="bt"><div class="bf fo" style="width:5%"></div></div></div>
+      </div>
+      <div style="margin-top:12px;padding:10px 14px;background:var(--orange-pale);border-radius:8px;font-size:13px;color:var(--orange)">LinkedIn existe mas precisa de ativação com conteúdo — fundadores como porta-vozes é o próximo passo</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="btitle">Canais de conteúdo por empresa</div>
+    <div class="tw">
+      <table class="dt">
+        <thead><tr><th>Empresa</th><th>Instagram</th><th>YouTube</th><th>Podcast</th><th>Blog</th><th>Evento</th></tr></thead>
+        <tbody>
+          <tr class="you"><td><strong>Wings Company</strong></td><td><span class="badge bo">4,5K</span></td><td><span class="badge bo">Ativo ↗</span></td><td><span class="badge bgr">—</span></td><td><span class="badge bgr">—</span></td><td><span class="badge bgr">—</span></td></tr>
+          <tr><td>GoAkira</td><td><span class="badge bg">18K</span></td><td><span class="badge bg">120K inscritos</span></td><td><span class="badge bg">Spotify</span></td><td><span class="badge bg">Ativo</span></td><td><span class="badge bgr">—</span></td></tr>
+          <tr><td>Grupo Bittencourt</td><td><span class="badge bg">23K</span></td><td><span class="badge bgr">—</span></td><td><span class="badge bgr">—</span></td><td><span class="badge bg">Editorial forte</span></td><td><span class="badge bg">BCONNECTED</span></td></tr>
+          <tr><td>Cherto</td><td><span class="badge bg">11K</span></td><td><span class="badge bgr">—</span></td><td><span class="badge bg">Franqueamente</span></td><td><span class="badge bg">Artigos</span></td><td><span class="badge bg">Franch. Univ.</span></td></tr>
+          <tr><td>RZD Franchising</td><td><span class="badge bg">29K</span></td><td><span class="badge bgr">—</span></td><td><span class="badge bgr">—</span></td><td><span class="badge bgr">—</span></td><td><span class="badge bgr">—</span></td></tr>
+          <tr><td>Inova Franquias</td><td><span class="badge bgr">N/D</span></td><td><span class="badge bgr">—</span></td><td><span class="badge bgr">—</span></td><td><span class="badge bb">Blog básico</span></td><td><span class="badge bgr">—</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="margin-top:14px;padding:12px 16px;background:var(--green-pale);border-radius:8px;font-size:13px;color:var(--green)"><strong>Wings tem YouTube em @wings.companybr</strong> — vantagem sobre Cherto, Bittencourt e RZD que não têm canal. Falta consistência e SEO nos vídeos para ativar o canal de verdade.</div>
+  </div>
+</div>
+
+<!-- POSICIONAMENTO -->
+<div id="pos" class="panel">
+  <div class="eye">Estratégia Competitiva</div>
+  <div class="stitle">Posicionamento e diferenciais declarados</div>
+  <div class="ga">
+    <div class="cocard cocarda">
+      <div class="cohead"><div class="coname">Wings Company</div><span class="badge bo">você</span></div>
+      <div class="codesc">Especialistas em formatação de franquias no Rio de Janeiro. +30 anos de experiência. +1.300 marcas formatadas. Canal no YouTube ativo. Única consultoria com foco declarado no RJ.</div>
+      <div class="corows">
+        <div class="cor"><span>Sede</span><span>Rio de Janeiro</span></div>
+        <div class="cor"><span>Marcas atendidas</span><span>1.300+</span></div>
+        <div class="cor corg"><span>YouTube</span><span>@wings.companybr ✓</span></div>
+        <div class="cor corg"><span>LinkedIn</span><span>Ativo (ativar conteúdo)</span></div>
+        <div class="cor corw"><span>Certificações</span><span>Nenhuma visível</span></div>
+        <div class="cor corw"><span>Evento próprio</span><span>—</span></div>
+      </div>
+    </div>
+    <div class="cocard">
+      <div class="cohead"><div class="coname">GoAkira</div><span class="badge bd">líder digital</span></div>
+      <div class="codesc">Ecossistema completo: consultoria, arquitetura, expansão, marketing, educação e missões internacionais. "A nova geração do franchising."</div>
+      <div class="corows">
+        <div class="cor"><span>Sede</span><span>São Paulo (Av. Paulista)</span></div>
+        <div class="cor"><span>Marcas atendidas</span><span>1.200+</span></div>
+        <div class="cor corg"><span>Certificações</span><span>ISO 9001 (8×) + ABF + GPTW</span></div>
+        <div class="cor corg"><span>YouTube</span><span>120K inscritos</span></div>
+      </div>
+    </div>
+    <div class="cocard">
+      <div class="cohead"><div class="coname">Grupo Bittencourt</div><span class="badge bb">40 anos</span></div>
+      <div class="codesc">Desenvolvimento, gestão e expansão de redes. Foco em inovação e internacionalização. CEO é autoridade pública nacional (Lyana Bittencourt).</div>
+      <div class="corows">
+        <div class="cor"><span>Sede</span><span>São Paulo</span></div>
+        <div class="cor corg"><span>Evento</span><span>BCONNECTED (AL)</span></div>
+        <div class="cor corg"><span>Internacionalização</span><span>Sim</span></div>
+        <div class="cor corg"><span>Instagram</span><span>23.000 seguidores</span></div>
+      </div>
+    </div>
+    <div class="cocard">
+      <div class="cohead"><div class="coname">Cherto</div><span class="badge bgr">pioneira AL</span></div>
+      <div class="codesc">Referência Nº1 da América Latina. Fundador criou a ABF. 5.000+ projetos. Franchising University para executivos. Marcas: Kopenhagen, Havaianas.</div>
+      <div class="corows">
+        <div class="cor"><span>Anos de mercado</span><span>38+</span></div>
+        <div class="cor"><span>Projetos</span><span>5.000+</span></div>
+        <div class="cor corg"><span>Podcast</span><span>Franqueamente</span></div>
+      </div>
+    </div>
+    <div class="cocard">
+      <div class="cohead"><div class="coname">Inova Franquias</div><span class="badge bgr">velocidade</span></div>
+      <div class="codesc">"Consultoria que mais formata franquias no Brasil." Processo em apenas 3 meses. Presença em TV e grandes portais.</div>
+      <div class="corows">
+        <div class="cor"><span>Marcas atendidas</span><span>700+</span></div>
+        <div class="cor corg"><span>Prazo formatação</span><span>3 meses</span></div>
+        <div class="cor corg"><span>Presença em mídia</span><span>TV e portais</span></div>
+      </div>
+    </div>
+    <div class="cocard">
+      <div class="cohead"><div class="coname">RZD Franchising</div><span class="badge bgr">maior social</span></div>
+      <div class="codesc">"Franchising de verdade." Maior Instagram do grupo (29K) sem YouTube. Case: Chiquinho Sorvetes com 772 unidades.</div>
+      <div class="corows">
+        <div class="cor corg"><span>Instagram</span><span>29.000 seguidores</span></div>
+        <div class="cor corw"><span>Meta Ads</span><span>Nenhum</span></div>
+        <div class="cor"><span>Case principal</span><span>Chiquinho Sorvetes</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- KEYWORDS -->
+<div id="kw" class="panel">
+  <div class="eye">SEO & Search</div>
+  <div class="stitle">Palavras-chave estratégicas</div>
+  <div class="tip tipo">
+    <strong>Oportunidade exclusiva:</strong> termos como "consultoria franquias Rio de Janeiro" têm competição próxima de zero. Nenhum concorrente ranqueia para essas buscas. Com 2–3 páginas SEO dedicadas e anúncios geolocalizados, a Wings pode dominar esse território em 60–90 dias.
+  </div>
+  <div class="card">
+    <div class="tw">
+      <table class="dt">
+        <thead><tr><th>Palavra-chave</th><th>Volume</th><th>Competição</th><th>Intenção</th><th>Prioridade Wings</th></tr></thead>
+        <tbody>
+          <tr><td>formatação de franquias</td><td><span class="vol vh">Alto</span></td><td><span class="vol ch">Alta</span></td><td>Transacional</td><td><span class="opp">Prioridade 1</span></td></tr>
+          <tr><td>consultoria de franquias</td><td><span class="vol vh">Alto</span></td><td><span class="vol ch">Alta</span></td><td>Transacional</td><td><span class="opp">Prioridade 1</span></td></tr>
+          <tr><td>como franquear meu negócio</td><td><span class="vol vh">Alto</span></td><td><span class="vol cm">Média</span></td><td>Educacional</td><td><span class="opp">Prioridade 1</span></td></tr>
+          <tr><td>transformar negócio em franquia</td><td><span class="vol vh">Alto</span></td><td><span class="vol cm">Média</span></td><td>Educacional</td><td><span class="opp">Prioridade 1</span></td></tr>
+          <tr><td>quanto custa formatar uma franquia</td><td><span class="vol vm">Médio</span></td><td><span class="vol cm">Média</span></td><td>Decisão</td><td><span class="opp">Prioridade 1</span></td></tr>
+          <tr class="you"><td><strong>consultoria franquias Rio de Janeiro</strong></td><td><span class="vol vm">Médio</span></td><td><span class="vol cl">Baixa</span></td><td>Transacional local</td><td><span class="badge bo" style="font-size:12px">EXCLUSIVO WINGS</span></td></tr>
+          <tr class="you"><td><strong>formatação de franquias RJ</strong></td><td><span class="vol vm">Médio</span></td><td><span class="vol cl">Baixa</span></td><td>Transacional local</td><td><span class="badge bo" style="font-size:12px">EXCLUSIVO WINGS</span></td></tr>
+          <tr><td>análise de franqueabilidade</td><td><span class="vol vl">Baixo</span></td><td><span class="vol cl">Baixa</span></td><td>Pesquisa</td><td><span class="opp">Prioridade 2</span></td></tr>
+          <tr><td>expandir negócio em franquias</td><td><span class="vol vm">Médio</span></td><td><span class="vol cm">Média</span></td><td>Comercial</td><td><span class="opp">Prioridade 2</span></td></tr>
+          <tr><td>como captar franqueados</td><td><span class="vol vm">Médio</span></td><td><span class="vol cm">Média</span></td><td>Comercial</td><td><span class="opp">Prioridade 2</span></td></tr>
+          <tr><td>royalties franquia o que é</td><td><span class="vol vm">Médio</span></td><td><span class="vol cl">Baixa</span></td><td>Informacional</td><td><span class="badge bgr">Blog / YouTube</span></td></tr>
+          <tr><td>COF circular de oferta de franquia</td><td><span class="vol vl">Baixo</span></td><td><span class="vol cl">Baixa</span></td><td>Técnico</td><td><span class="badge bgr">Blog / YouTube</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- PÚBLICO-ALVO -->
+<div id="aud" class="panel">
+  <div class="eye">Inteligência de Mercado</div>
+  <div class="stitle">Público-alvo e gatilhos de decisão</div>
+  <div class="ga mb">
+    <div class="persona"><div class="pnum">01</div><div class="peye">Persona 1</div><div class="pname">O expansionista</div><div class="pdesc">Dono de negócio com 1–3 unidades lucrativas que quer escalar sem investir capital próprio. Busca método e segurança.</div><div class="ptags"><span class="ptag">35–50 anos</span><span class="ptag">R$1M–5M/ano</span><span class="ptag">Alimentação / Beleza</span><span class="ptag">Pesquisa no Google</span></div></div>
+    <div class="persona"><div class="pnum">02</div><div class="peye">Persona 2</div><div class="pname">O iniciante qualificado</div><div class="pdesc">Tem 1 unidade de sucesso, acabou de ouvir sobre franquias e quer entender se é viável. Fase de educação e consciência.</div><div class="ptags"><span class="ptag">30–45 anos</span><span class="ptag">R$500K–1M/ano</span><span class="ptag">Qualquer segmento</span><span class="ptag">YouTube / Instagram</span></div></div>
+    <div class="persona"><div class="pnum">03</div><div class="peye">Persona 3</div><div class="pname">O franqueador em crescimento</div><div class="pdesc">Já tem 5–20 franquias. Precisa de suporte para expansão e captação de franqueados. Cliente recorrente de alto valor.</div><div class="ptags"><span class="ptag">40–55 anos</span><span class="ptag">Rede em operação</span><span class="ptag">LinkedIn ativo</span><span class="ptag">Eventos ABF</span></div></div>
+    <div class="persona pera"><div class="pnum">04</div><div class="peye" style="color:var(--orange)">Persona 4 — exclusiva Wings</div><div class="pname">O carioca potencial</div><div class="pdesc">Empresário do RJ/ES/MG que prefere consultoria local com presença regional. Relação de proximidade é decisiva. Nenhum concorrente foca nele.</div><div class="ptags"><span class="ptag">Rio de Janeiro</span><span class="ptag">Espírito Santo</span><span class="ptag">Minas Gerais</span><span class="ptag ptaga">Território vazio</span><span class="ptag ptaga">Oportunidade exclusiva</span></div></div>
+  </div>
+  <div class="card">
+    <div class="btitle">Gatilhos de decisão mapeados no mercado</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:13px">
+      <div style="background:var(--g100);border-radius:8px;padding:14px"><div style="font-weight:600;font-size:13px;margin-bottom:5px">Prova social</div><div style="font-size:12px;color:#666;line-height:1.5">Cases com marcas conhecidas. GoAkira usa Di Santinni. Cherto usa Kopenhagen e Havaianas.</div></div>
+      <div style="background:var(--g100);border-radius:8px;padding:14px"><div style="font-weight:600;font-size:13px;margin-bottom:5px">Certificações e selos</div><div style="font-size:12px;color:#666;line-height:1.5">ISO 9001 e Fornecedor Destaque ABF geram confiança imediata em decisores corporativos.</div></div>
+      <div style="background:var(--g100);border-radius:8px;padding:14px"><div style="font-weight:600;font-size:13px;margin-bottom:5px">Velocidade de entrega</div><div style="font-size:12px;color:#666;line-height:1.5">Inova destaca "3 meses". Clientes querem previsibilidade e agilidade no processo.</div></div>
+      <div style="background:var(--g100);border-radius:8px;padding:14px"><div style="font-weight:600;font-size:13px;margin-bottom:5px">Autoridade de fundadores</div><div style="font-size:12px;color:#666;line-height:1.5">Marcelo Cherto, Lyana Bittencourt, José Fugice (120K YouTube) são âncoras de credibilidade.</div></div>
+      <div style="background:var(--g100);border-radius:8px;padding:14px"><div style="font-weight:600;font-size:13px;margin-bottom:5px">Volume de marcas</div><div style="font-size:12px;color:#666;line-height:1.5">Número de marcas formatadas é sinal de experiência. Wings tem 1.300+ — deve comunicar mais.</div></div>
+      <div style="background:var(--orange-pale);border:1px solid var(--orange-border);border-radius:8px;padding:14px"><div style="font-weight:600;font-size:13px;margin-bottom:5px;color:var(--orange)">Diagnóstico gratuito</div><div style="font-size:12px;color:#7A3010;line-height:1.5">Padrão do setor — sem ele o lead não entra. Wings faz mas precisa de landing page dedicada.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- GAPS & OPORTUNIDADES -->
+<div id="gap" class="panel">
+  <div class="eye">Análise Crítica</div>
+  <div class="stitle">Gaps críticos e oportunidades</div>
+  <div class="g2">
+    <div>
+      <div class="btitle" style="color:var(--orange)">Gaps que precisam ser endereçados</div>
+      <div class="ins insr"><div class="inst">Presença social muito abaixo do mercado</div><div class="insd">4.542 seguidores vs. 11K–29K dos concorrentes. Facebook quase inexistente. Toda aquisição depende de tráfego pago — o que encarece o CPL e cria fragilidade.</div></div>
+      <div class="ins insr"><div class="inst">YouTube existe mas não é explorado</div><div class="insd">Canal @wings.companybr existe — vantagem real sobre Cherto, Bittencourt e RZD. Mas falta consistência, SEO nos títulos/descrições e frequência mínima de publicação.</div></div>
+      <div class="ins insr"><div class="inst">Ausência de certificações visíveis</div><div class="insd">GoAkira exibe ISO 9001 (8×) e ABF Destaque. Wings não comunica nenhuma certificação — fragiliza a credibilidade frente a leads que comparam concorrentes.</div></div>
+      <div class="ins insr"><div class="inst">Posicionamento geográfico subaproveitado</div><div class="insd">Ser a única consultoria focada no RJ é uma vantagem real — mas não há SEO, conteúdo ou anúncios direcionados para buscas locais com competição zero.</div></div>
+      <div class="ins insr"><div class="inst">Sem blog, podcast ou evento próprio</div><div class="insd">Bittencourt tem BCONNECTED. Cherto tem Franchising University. GoAkira tem podcast e missões. Wings não tem nenhum asset de comunidade — limita networking e indicações.</div></div>
+    </div>
+    <div>
+      <div class="btitle" style="color:var(--green)">Oportunidades de ação prioritária</div>
+      <div class="ins insg"><div class="inst">Ativar o YouTube com regularidade e SEO</div><div class="insd">Canal já existe — é a maior vantagem não explorada. Publicar 2 vídeos por mês com SEO nos títulos ("como formatar franquia Rio de Janeiro") já coloca a Wings à frente de 4 concorrentes.</div></div>
+      <div class="ins insg"><div class="inst">Dominar o território digital do Rio de Janeiro</div><div class="insd">Criar páginas SEO e Google Ads geolocalizados. Nenhum concorrente compete — posição nº1 com investimento moderado e impacto de longo prazo.</div></div>
+      <div class="ins insg"><div class="inst">Fundadores como porta-vozes no LinkedIn</div><div class="insd">Perfil ativo com 1–2 posts/semana sobre franchising alcança CEOs e diretores organicamente. Resultado em semanas, custo zero, impacto imediato em B2B.</div></div>
+      <div class="ins insb"><div class="inst">Associar-se à ABF e comunicar credenciais</div><div class="insd">Ser listado como Fornecedor Associado ABF e buscar o Fornecedor Destaque resolve o gap de credibilidade sem grandes investimentos.</div></div>
+      <div class="ins insb"><div class="inst">Cases nomeados com marcas conhecidas</div><div class="insd">Mapear 5–10 marcas reconhecidas do portfólio, criar cases públicos com números e depoimentos em vídeo. Marcas cariocas têm apelo regional ainda maior.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- CANAIS DE CRESCIMENTO -->
+<div id="ch" class="panel">
+  <div class="eye">Desenvolvimento de Canais</div>
+  <div class="stitle">Além da mídia paga</div>
+  <div class="g2 mb">
+    <div>
+      <div class="btitle">Canais prioritários</div>
+      <div class="chcard">
+        <div class="chhead"><div class="chico">▶</div><div><div class="chname">YouTube — ativar o canal existente</div><div class="chsub">Wings já tem @wings.companybr — falta regularidade</div></div></div>
+        <div class="chbody">Canal existe e é uma vantagem sobre Cherto, Bittencourt e RZD que não têm YouTube. O próximo passo não é criar — é ativar com consistência, SEO nos títulos e fundadores na frente da câmera. GoAkira tem 120K inscritos por fazer exatamente isso.</div>
+        <div class="chtac"><div class="chtact">Primeiros vídeos a publicar</div><div class="chtaci">Bastidores do processo real de formatação (série)</div><div class="chtaci">Entrevistas com clientes: "Como meu negócio virou franquia"</div><div class="chtaci">Dúvidas frequentes: royalties, COF, taxas, prazos</div><div class="chtaci">Títulos com SEO: "formatar franquia Rio de Janeiro"</div></div>
+        <div class="chpills"><span class="cpp cpt">Resultado: 4–8 meses</span><span class="cpp cpe">Esforço: médio</span><span class="cpp cpi">Impacto: muito alto</span></div>
+      </div>
+      <div class="chcard">
+        <div class="chhead"><div class="chico">🔍</div><div><div class="chname">SEO + Blog de conteúdo</div><div class="chsub">Canal orgânico de longo prazo</div></div></div>
+        <div class="chbody">Nenhum concorrente domina buscas locais do RJ. Um blog com 20–30 artigos estratégicos coloca a Wings no topo do Google sem pagar por clique — e os vídeos do YouTube podem ser transcritos e transformados em artigos.</div>
+        <div class="chtac"><div class="chtact">Primeiros artigos</div><div class="chtaci">Página: "Consultoria de franquias no Rio de Janeiro"</div><div class="chtaci">Artigo: "Quanto custa formatar uma franquia?"</div><div class="chtaci">Artigo: "Meu negócio está pronto para virar franquia?"</div></div>
+        <div class="chpills"><span class="cpp cpt">Resultado: 6–12 meses</span><span class="cpp cpe">Esforço: médio</span><span class="cpp cpi">Impacto: muito alto</span></div>
+      </div>
+      <div class="chcard">
+        <div class="chhead"><div class="chico">💼</div><div><div class="chname">LinkedIn — ativar com fundadores</div><div class="chsub">Canal existe, precisa de conteúdo</div></div></div>
+        <div class="chbody">LinkedIn da Wings existe. O próximo passo é ativar o perfil dos fundadores com posts de opinião sobre franchising. Decisores que pensam em franquear pesquisam no LinkedIn quem são os especialistas — 1 post/semana já gera alcance orgânico alto.</div>
+        <div class="chtac"><div class="chtact">Estratégia de conteúdo</div><div class="chtaci">Posts de opinião sobre o mercado de franchising (1–2×/semana)</div><div class="chtaci">Cases de clientes em formato storytelling</div><div class="chtaci">Dados do setor + comentários de mercado</div></div>
+        <div class="chpills"><span class="cpp cpt">Resultado: 2–4 meses</span><span class="cpp cpe">Esforço: baixo</span><span class="cpp cpi">Impacto: alto B2B</span></div>
+      </div>
+      <div class="chcard">
+        <div class="chhead"><div class="chico">🤝</div><div><div class="chname">Parcerias e indicação</div><div class="chsub">Aquisição via network — custo zero</div></div></div>
+        <div class="chbody">No franchising, indicação é o canal de maior conversão. Parcerias com escritórios jurídicos, contabilidades e o Sebrae RJ criam fluxo constante de leads quentes com custo zero.</div>
+        <div class="chtac"><div class="chtact">Onde construir</div><div class="chtaci">Escritórios de direito empresarial no RJ</div><div class="chtaci">Contabilidades que atendem PMEs em expansão</div><div class="chtaci">Sebrae RJ + FIRJAN + CDL-Rio</div><div class="chtaci">Programa de referral com clientes atuais</div></div>
+        <div class="chpills"><span class="cpp cpt">Resultado: 1–2 meses</span><span class="cpp cpe">Esforço: médio</span><span class="cpp cpi">Impacto: alto</span></div>
+      </div>
+      <div class="chcard">
+        <div class="chhead"><div class="chico">📧</div><div><div class="chname">E-mail marketing + lead magnet</div><div class="chsub">Nutrição e retenção de leads</div></div></div>
+        <div class="chbody">Newsletter quinzenal mantém a Wings no radar de quem está "pensando". Lead magnet em PDF captura e-mails de leads que ainda não estão prontos para contratar — e cria uma base própria que nenhum algoritmo pode derrubar.</div>
+        <div class="chtac"><div class="chtact">Como construir a base</div><div class="chtaci">Lead magnet: "Guia completo para formatar sua franquia" (PDF)</div><div class="chtaci">Sequência de boas-vindas: 5 e-mails educativos</div><div class="chtaci">Newsletter quinzenal com curadoria + cases Wings</div></div>
+        <div class="chpills"><span class="cpp cpt">Resultado: 1–3 meses</span><span class="cpp cpe">Esforço: baixo</span><span class="cpp cpi">Impacto: médio-alto</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="btitle">Matriz esforço × impacto</div>
+      <div class="matrix mb">
+        <div class="quad"><div class="qlabel" style="color:var(--green)">Fazer agora — baixo esforço, alto impacto</div><div class="qitem"><div class="qdot" style="background:var(--green)"></div><span>LinkedIn de fundadores</span></div><div class="qitem"><div class="qdot" style="background:var(--green)"></div><span>Parcerias de indicação</span></div><div class="qitem"><div class="qdot" style="background:var(--green)"></div><span>E-mail + lead magnet</span></div><div class="qitem"><div class="qdot" style="background:var(--green)"></div><span>SEO local RJ</span></div></div>
+        <div class="quad"><div class="qlabel" style="color:var(--blue)">Planejar — alto esforço, alto impacto</div><div class="qitem"><div class="qdot" style="background:var(--blue)"></div><span>YouTube (ativar canal existente)</span></div><div class="qitem"><div class="qdot" style="background:var(--blue)"></div><span>Blog SEO (20+ artigos)</span></div><div class="qitem"><div class="qdot" style="background:var(--blue)"></div><span>Instagram (reels + frequência)</span></div></div>
+        <div class="quad"><div class="qlabel" style="color:var(--g500)">Fundação — baixo esforço, médio impacto</div><div class="qitem"><div class="qdot" style="background:var(--g500)"></div><span>Podcast mensal</span></div><div class="qitem"><div class="qdot" style="background:var(--g500)"></div><span>Newsletter quinzenal</span></div></div>
+        <div class="quad"><div class="qlabel" style="color:var(--orange)">Depois — alto esforço, impacto futuro</div><div class="qitem"><div class="qdot" style="background:var(--orange)"></div><span>Evento presencial RJ</span></div><div class="qitem"><div class="qdot" style="background:var(--orange)"></div><span>Certificação ABF / ISO</span></div></div>
+      </div>
+      <div class="btitle">Roadmap de ativação — 12 meses</div>
+      <div class="rmi">
+        <div class="rmline"><div class="rmdot" style="background:var(--green)"></div><div class="rmtrack"></div></div>
+        <div class="rmbody"><div class="rmphase" style="color:var(--green)">Mês 1–2 — Fundação rápida</div><div class="rmtitle">Ativar canais de baixo esforço</div><div class="rmact">LinkedIn de fundadores — primeiros 5 posts de opinião</div><div class="rmact">Parcerias com 3 escritórios jurídicos do RJ</div><div class="rmact">Lead magnet PDF + sequência de 5 e-mails</div><div class="rmact">2 páginas SEO: consultoria franquias RJ e formatação RJ</div></div>
+      </div>
+      <div class="rmi">
+        <div class="rmline"><div class="rmdot" style="background:var(--blue)"></div><div class="rmtrack"></div></div>
+        <div class="rmbody"><div class="rmphase" style="color:var(--blue)">Mês 2–4 — Máquina de conteúdo</div><div class="rmtitle">Ativar YouTube + Instagram</div><div class="rmact">YouTube: 2 vídeos/mês com fundadores + SEO nos títulos</div><div class="rmact">Instagram: 5 posts/semana (3 reels + 2 carrosséis)</div><div class="rmact">6 primeiros artigos do blog com SEO estratégico</div></div>
+      </div>
+      <div class="rmi">
+        <div class="rmline"><div class="rmdot" style="background:var(--orange)"></div><div class="rmtrack"></div></div>
+        <div class="rmbody"><div class="rmphase" style="color:var(--orange)">Mês 4–8 — Escala e autoridade</div><div class="rmtitle">Ampliar e consolidar</div><div class="rmact">Podcast: primeiro episódio com cliente de sucesso</div><div class="rmact">Webinar gratuito: "Seu negócio pode virar franquia?"</div><div class="rmact">Solicitar associação à ABF como fornecedor credenciado</div></div>
+      </div>
+      <div class="rmi">
+        <div class="rmline"><div class="rmdot" style="background:var(--g500)"></div></div>
+        <div class="rmbody"><div class="rmphase" style="color:var(--g500)">Mês 8–12 — Referência regional</div><div class="rmtitle">Wings como hub de franchising do RJ</div><div class="rmact">1º evento presencial: Wings Summit Rio (50–80 pessoas)</div><div class="rmact">Relatório de mercado franchising RJ (RP + backlinks)</div><div class="rmact">Meta: 15K+ Instagram, 500+ e-mails, top Google local</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  <div class="ftxt">Benchmarking 360° · Consultorias de Franquias · Abril 2026 · Produzido por Acod Creative Agency</div>
+  <div class="fbrand">Wings Company</div>
+</div>
+
+<script>
+function show(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nb').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>
